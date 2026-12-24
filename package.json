@@ -1,0 +1,75 @@
+{
+  "name": "ai-slopsquat-mcp-guard",
+  "displayName": "AI SlopSquat & MCP Config Guard",
+  "description": "Free real-time scanner for Cursor, Windsurf & VS Code: catches AI-hallucinated phantom packages in package.json/requirements.txt and hardcoded secrets or unsafe npx commands in mcp.json.",
+  "version": "1.0.0",
+  "publisher": "flyinghippo",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaomo945/ai-slopsquat-osv-license-guard-mcp.git"
+  },
+  "homepage": "https://tryouraitools.com/",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "slopsquatting",
+    "mcp security",
+    "ai coding security",
+    "cursor mcp",
+    "npm audit",
+    "pypi audit",
+    "sarif"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test tests/scanner.test.mjs",
+    "package": "node scripts/build-vsix.mjs"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ai-slopsquat-mcp-guard",
+          "title": "SlopSquat & MCP Guard",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "ai-slopsquat-mcp-guard": [
+        {
+          "id": "slopsquatMcpGuardView",
+          "name": "Phantom Packages & MCP Risks"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "slopsquatMcpGuard.scanWorkspace",
+        "title": "SlopSquat & MCP Guard: Scan Workspace (Free)"
+      },
+      {
+        "command": "slopsquatMcpGuard.exportProReport",
+        "title": "SlopSquat & MCP Guard: Export Pro SARIF & PR Report ($19/mo)"
+      },
+      {
+        "command": "slopsquatMcpGuard.activateKey",
+        "title": "SlopSquat & MCP Guard: Activate Pro Bearer Key"
+      },
+      {
+        "command": "slopsquatMcpGuard.openUpgrade",
+        "title": "SlopSquat & MCP Guard: Upgrade to Pro ($19/mo or $49/yr)"
+      }
+    ]
+  }
+}
