@@ -1,15 +1,11 @@
 ﻿# AI SlopSquat & MCP Config Guard (VS Code, Open VSX & GitHub Action)
 
-Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding supply-chain attacks** and **misconfigured MCP servers**. Company card friendly: instant PDF/VAT receipt via Creem for 60-second expense reimbursement (`SlopSquat & MCP Guard: Copy Manager Expense Note`).
-
-- **VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard)
-- **Open VSX (Cursor / Windsurf / VSCodium / Antigravity)**: [open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard)
-- **GitHub Marketplace Action**: [github.com/marketplace/actions/ai-slopsquat-mcp-config-guard](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
-- **Free Online Web Tool**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=readme&utm_campaign=exp004_slopsquat)
+Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding supply-chain attacks** and **misconfigured MCP servers** (`Copy Manager Expense Note` for instant PDF/VAT receipt via Creem).
 
 > **Pro (1-Field IDE Activation, No Account Required):**
 > - **30-Day Pass ($9, 1,000 live checks)**: [Get $9 Starter Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx) | **Annual ($49/yr, 10k/mo)**: [Get Annual Pro](https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv) | **Monthly ($19/mo)**: [Get Monthly Pro](https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1)
-> - **Instant Activation**: Paste Creem checkout ID (`ch_...`) into `SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID` or claim at [/claim](https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim).
+> - **Free Online Web Tool**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=readme&utm_campaign=exp004_slopsquat) | **Claim Key**: [/claim](https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim)
+> - **Installs**: [VS Code](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard) · [Open VSX](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard) · [GitHub Action](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
 
 | Capability | Free (Built-In) | 30-Day Pass ($9) | Starter Pro ($19/mo) | Annual Pro ($49/yr) |
 | :--- | :---: | :---: | :---: | :---: |
