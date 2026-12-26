@@ -69,3 +69,5 @@ jobs:
 npm test
 npm run package
 ```
+
+- **Study #20 (Top 120 npm MCP Supply-Chain Empirical Audit · 1.3B Monthly DLs)**: [Open Audit Findings Gist](https://gist.github.com/xiaomo945/3a26930b3197b8c845a1c3d294c1f703) · [Zero-Upload MCP Token & Security Calculator](https://tryouraitools.com/tools/mcp-token-calculator/)
