@@ -1,22 +1,20 @@
 ﻿# AI SlopSquat & MCP Config Guard (VS Code, Open VSX & GitHub Action)
 
-Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding supply-chain attacks (slopsquatting)** and **misconfigured MCP servers**. Company card friendly: instant Creem PDF/VAT receipt for 60-second expense reimbursement.
+Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding supply-chain attacks** and **misconfigured MCP servers**. Company card friendly: instant PDF/VAT receipt via Creem for 60-second expense reimbursement (`SlopSquat & MCP Guard: Copy Manager Expense Note`).
 
-- **Install on Microsoft VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard)
-- **Install on Open VSX (Cursor / Windsurf / VSCodium / Antigravity)**: [open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard)
+- **VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard)
+- **Open VSX (Cursor / Windsurf / VSCodium / Antigravity)**: [open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard)
 - **GitHub Marketplace Action**: [github.com/marketplace/actions/ai-slopsquat-mcp-config-guard](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
-- **Free Browser Companion Scanner**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat)
+- **Free Online Web Tool**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=readme&utm_campaign=exp004_slopsquat)
 
-> **Upgrade to Pro (Instant 1-Step IDE Activation, No Account Required):**
-> - **30-Day Starter Pass ($9 one-time for 30 days, no auto-renew, 1,000 live checks)**: [Get $9 Starter Pass via Creem](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)
-> - **Annual Pro Bundle ($49/yr, Best Value, 10,000 live checks/mo)**: [Get Annual Pro via Creem](https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv)
-> - **Starter Pro Monthly ($19/mo, 1,000 live checks/mo, cancel anytime)**: [Get Monthly Pro via Creem](https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1)
-> - **Instant Activation**: Paste your Creem checkout ID (`ch_...`) directly into Command Palette -> `SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID` (or claim online at [Hosted MCP Gateway /claim](https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim)).
+> **Pro (1-Field IDE Activation, No Account Required):**
+> - **30-Day Pass ($9, 1,000 live checks)**: [Get $9 Starter Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx) | **Annual ($49/yr, 10k/mo)**: [Get Annual Pro](https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv) | **Monthly ($19/mo)**: [Get Monthly Pro](https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1)
+> - **Instant Activation**: Paste Creem checkout ID (`ch_...`) into `SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID` or claim at [/claim](https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim).
 
 | Capability | Free (Built-In) | 30-Day Pass ($9) | Starter Pro ($19/mo) | Annual Pro ($49/yr) |
 | :--- | :---: | :---: | :---: | :---: |
 | Local zero-upload `package.json`, `requirements.txt` & `mcp.json` scan | Unlimited | Unlimited | Unlimited | Unlimited |
-| Live npm/PyPI 404, 30-day age & OSV CVE checks | 5/day | 1,000 / 30d | 1,000/mo | 10,000/mo |
+| Explicit opt-in live npm/PyPI 404, 30-day age & OSV CVE checks | 5/day | 1,000 / 30d | 1,000/mo | 10,000/mo |
 | 1-Click SARIF 2.1.0 & PR Markdown Security Report Export | - | Included | Included | Included |
 | Inline CodeLens + Manager Expense Note | Included | Included | Included | Included |
 | Account creation required? | None | None (1-field key) | None (1-field key) | None (1-field key) |
@@ -31,6 +29,20 @@ Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding su
    - Unpinned `npx -y <pkg>` or `uvx <pkg>` commands without explicit `@version` pin (supply-chain rug-pull risk)
    - Overly permissive filesystem roots (`/` or `C:\`) passed to filesystem MCP servers
    - Unencrypted `http://` remote MCP URLs (non-localhost)
+
+## Pro Audit & Export ($9 Starter Pass, $19/mo or $49/yr via Creem)
+- **Live npm / PyPI Existence, 30-Day Age & OSV CVE Check** via our Hosted MCP Gateway (`https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/mcp`, explicit opt-in with 5 free daily calls without signup; sends package names & versions only).
+- **1-Click SARIF 2.1.0 & Markdown PR Security Report Export** (writes `.slopsquat-guard/report.sarif.json` and `.slopsquat-guard/PR_SECURITY_REPORT.md` for GitHub Code Scanning & PR reviews).
+- **Instant Activation**:
+  - 30-Day Starter Pass ($9 for 30 days, 1,000 live checks): `https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx`
+  - Starter Pro Export ($19/mo, 1,000 live checks/mo, cancel anytime): `https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1`
+  - Annual Pro Bundle ($49/yr via Creem): `https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv`
+  - Self-serve Bearer key claim: `https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim`
+
+## Related Developer Security & Compliance Toolkits
+- **VibeCheck RLS & Claude Security Audit**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat)
+- **Full Developer & Indie Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat)
+- **Germany 2027 E-Rechnung / XRechnung API Sandbox**: [einvoice-api.tryouraitools.com/de-erechnung-2027/](https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat)
 
 ## GitHub Action (CI/CD Supply-Chain Gate)
 Block AI-hallucinated phantom packages and exposed MCP server credentials in every pull request:

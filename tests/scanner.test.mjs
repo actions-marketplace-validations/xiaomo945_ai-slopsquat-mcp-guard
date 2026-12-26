@@ -8,12 +8,15 @@ const require = createRequire(import.meta.url);
 const {
   CREEM_PRO_ANNUAL_URL,
   CREEM_PRO_MONTHLY_URL,
+  CREEM_STARTER_PASS_9_URL,
+  MANAGER_EXPENSE_NOTE,
   buildMarkdownPrReport,
   buildSarifReport,
   claimKeyFromCheckoutId,
   extractCheckoutId,
   scanFileContent,
   summarizeAudit,
+  verifyPackagesLiveDetailed,
   verifyPackagesWithHostedGateway,
 } = require('../src/scanner.js');
 const { runCli, resolveSafeSarifPath } = require('../src/cli.js');
@@ -109,6 +112,7 @@ test('verifyPackagesWithHostedGateway flags live 404 phantom packages and builds
   assert.equal(sarif.runs[0].results.length, 2);
   const md = buildMarkdownPrReport(audit);
   assert.ok(md.includes('SLOPSQUAT_PHANTOM_404'));
+  assert.ok(md.includes('utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat'));
   assert.ok(CREEM_PRO_MONTHLY_URL.includes('https://www.creem.io/product/'));
   assert.ok(CREEM_PRO_ANNUAL_URL.includes('https://www.creem.io/product/'));
 });
@@ -117,15 +121,79 @@ test('package.json manifest and README are valid for Open VSX & VS Code Marketpl
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'ai-slopsquat-mcp-guard');
-  assert.equal(pkg.version, '1.0.1');
-  assert.ok(pkg.homepage.includes('tryouraitools.com'));
-  assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 4);
+  assert.equal(pkg.version, '1.0.5');
+  assert.ok(pkg.homepage.includes('utm_campaign=exp004_slopsquat'));
+  assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 6);
+  assert.ok(MANAGER_EXPENSE_NOTE.includes('PDF/VAT receipt via Creem'));
 
   const readme = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'README.md'), 'utf8');
-  assert.ok(readme.indexOf('prod_4jslo9QjLAJehF1jED0zLv') > 0 && readme.indexOf('prod_4jslo9QjLAJehF1jED0zLv') < 650);
-  assert.ok(readme.indexOf('prod_6NCTbAQpNbz0gJk1asA9P1') > 0 && readme.indexOf('prod_6NCTbAQpNbz0gJk1asA9P1') < 650);
+  assert.ok(readme.includes('PDF/VAT receipt via Creem'));
+  assert.ok(readme.includes('prod_34dKCEf27Tx4xWTisGufUx'));
+  assert.ok(readme.indexOf('prod_4jslo9QjLAJehF1jED0zLv') > 0 && readme.indexOf('prod_4jslo9QjLAJehF1jED0zLv') < 1000);
+  assert.ok(readme.indexOf('prod_6NCTbAQpNbz0gJk1asA9P1') > 0 && readme.indexOf('prod_6NCTbAQpNbz0gJk1asA9P1') < 1200);
+  assert.ok(readme.includes('tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat'));
+  assert.ok(readme.includes('einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat'));
+  assert.ok(CREEM_STARTER_PASS_9_URL.includes('prod_34dKCEf27Tx4xWTisGufUx'));
   const redlineRx = new RegExp(['perm' + 'anent', 'life' + 'time', 'for' + 'ever', ['useaitools', 'me'].join('\\.'), '\\u2014'].join('|'), 'i');
   assert.equal(redlineRx.test(readme), false);
+});
+
+test('verifyPackagesLiveDetailed sends only minimal {name,version} objects, catches OSV CVEs, and surfaces 429 quotaExceeded cleanly', async () => {
+  const sentBodies = [];
+  const mockFetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    sentBodies.push(body);
+    if (body.params.name === 'registry-existence-age-batch') {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: '2.0',
+          id: body.id,
+          result: { content: [{ type: 'text', text: JSON.stringify({ results: [{ package: 'ghost-pkg', exists: false }] }) }] },
+        }),
+        { status: 200, headers: { 'x-ratelimit-remaining': '4', 'x-plan-tier': 'free-daily' } },
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: body.id,
+        result: { content: [{ type: 'text', text: JSON.stringify({ results: [{ package: 'lodash', vulns: [{ id: 'GHSA-1234' }] }] }) }] },
+      }),
+      { status: 200, headers: { 'x-ratelimit-remaining': '3', 'x-plan-tier': 'free-daily' } },
+    );
+  };
+
+  const res = await verifyPackagesLiveDetailed(
+    [
+      { ecosystem: 'npm', name: 'ghost-pkg', version: '^1.0.0', filePath: '/secret/path/package.json', line: 3 },
+      { ecosystem: 'npm', name: 'lodash', version: '4.17.15', filePath: '/secret/path/package.json', line: 4 },
+    ],
+    '',
+    { fetchImpl: mockFetch, includeOsv: true },
+  );
+  assert.equal(res.remaining, 3);
+  assert.equal(res.tier, 'free-daily');
+  assert.equal(res.findings.length, 2);
+  assert.equal(res.findings[0].code, 'SLOPSQUAT_PHANTOM_404');
+  assert.equal(res.findings[1].code, 'SLOPSQUAT_LIVE_OSV_CVE');
+  assert.equal(JSON.stringify(sentBodies).includes('/secret/path'), false);
+  assert.deepEqual(sentBodies[0].params.arguments.packages[0], { name: 'ghost-pkg', version: '1.0.0' });
+
+  await assert.rejects(
+    () =>
+      verifyPackagesLiveDetailed([{ ecosystem: 'npm', name: 'lodash', version: '4.17.21' }], '', {
+        fetchImpl: async () =>
+          new Response(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: 'ext',
+              error: { code: -32029, message: 'Daily free trial quota reached', data: { upgradeUrl: CREEM_STARTER_PASS_9_URL } },
+            }),
+            { status: 429 },
+          ),
+      }),
+    (err) => Boolean(err.quotaExceeded && err.httpStatus === 429 && err.upgradeUrl.includes('prod_34dKCEf27Tx4xWTisGufUx')),
+  );
 });
 
 test('extractCheckoutId and claimKeyFromCheckoutId support 1-step in-IDE activation from raw ch_ ID or URL', async () => {

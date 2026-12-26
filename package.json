@@ -2,14 +2,14 @@
   "name": "ai-slopsquat-mcp-guard",
   "displayName": "AI SlopSquat & MCP Config Guard",
   "description": "Free real-time scanner for Cursor, Windsurf & VS Code: catches AI-hallucinated phantom packages in package.json/requirements.txt and hardcoded secrets or unsafe npx commands in mcp.json.",
-  "version": "1.0.1",
+  "version": "1.0.5",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/xiaomo945/ai-slopsquat-osv-license-guard-mcp.git"
+    "url": "https://github.com/xiaomo945/ai-slopsquat-mcp-guard.git"
   },
-  "homepage": "https://tryouraitools.com/",
+  "homepage": "https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat",
   "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.85.0"
@@ -28,7 +28,19 @@
     "sarif"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onCommand:slopsquatMcpGuard.scanWorkspace",
+    "onCommand:slopsquatMcpGuard.verifyLiveRegistry",
+    "onCommand:slopsquatMcpGuard.exportProReport",
+    "onCommand:slopsquatMcpGuard.activateKey",
+    "onCommand:slopsquatMcpGuard.openUpgrade",
+    "onCommand:slopsquatMcpGuard.copyExpenseNote",
+    "onView:slopsquatMcpGuardView",
+    "workspaceContains:**/package.json",
+    "workspaceContains:**/requirements.txt",
+    "workspaceContains:**/mcp.json",
+    "workspaceContains:**/.mcp.json",
+    "workspaceContains:**/.cursor/mcp.json",
+    "workspaceContains:**/.vscode/mcp.json"
   ],
   "main": "./src/extension.js",
   "scripts": {
@@ -56,11 +68,15 @@
     "commands": [
       {
         "command": "slopsquatMcpGuard.scanWorkspace",
-        "title": "SlopSquat & MCP Guard: Scan Workspace (Free)"
+        "title": "SlopSquat & MCP Guard: Scan Workspace (Free Local)"
+      },
+      {
+        "command": "slopsquatMcpGuard.verifyLiveRegistry",
+        "title": "SlopSquat & MCP Guard: Verify Live npm/PyPI 404 & OSV CVEs (5 free/day - package names only)"
       },
       {
         "command": "slopsquatMcpGuard.exportProReport",
-        "title": "SlopSquat & MCP Guard: Export Pro SARIF & PR Report ($19/mo)"
+        "title": "SlopSquat & MCP Guard: Export Pro SARIF & PR Report ($9 Pass / Pro)"
       },
       {
         "command": "slopsquatMcpGuard.activateKey",
@@ -68,7 +84,11 @@
       },
       {
         "command": "slopsquatMcpGuard.openUpgrade",
-        "title": "SlopSquat & MCP Guard: Upgrade to Pro ($19/mo or $49/yr)"
+        "title": "SlopSquat & MCP Guard: Unlock $9 Starter Pass, $19/mo or $49/yr"
+      },
+      {
+        "command": "slopsquatMcpGuard.copyExpenseNote",
+        "title": "SlopSquat & MCP Guard: Copy Manager Expense Note (Company Card / VAT Receipt)"
       }
     ]
   }

@@ -4,10 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const HOSTED_GATEWAY_MCP_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/mcp';
+const CREEM_STARTER_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
 const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1';
 const CREEM_PRO_ANNUAL_URL = 'https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv';
 const KEY_CLAIM_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim';
 const KEY_CLAIM_API_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/v1/keys/claim';
+const MANAGER_EXPENSE_NOTE =
+  'Quick security request: I am using AI SlopSquat & MCP Guard in our IDE to block hallucinated packages and unsafe MCP configs before merge. Can I expense the $9/30d Starter Pass (or $49/yr Annual Pro Bundle)? Instant PDF/VAT receipt via Creem included.';
 
 function extractCheckoutId(rawInput) {
   const trimmed = String(rawInput || '').trim();
@@ -389,60 +392,174 @@ function summarizeAudit(scannedFiles, findings, packages) {
   };
 }
 
-async function verifyPackagesWithHostedGateway(packages, bearerKey = '', { fetchImpl = fetch, gatewayUrl = HOSTED_GATEWAY_MCP_URL } = {}) {
-  const npmNames = [...new Set(packages.filter((p) => p.ecosystem === 'npm').map((p) => p.name))].slice(0, 20);
-  const pypiNames = [...new Set(packages.filter((p) => p.ecosystem === 'pypi').map((p) => p.name))].slice(0, 20);
-  const liveFindings = [];
+async function callGatewayTool(gatewayUrl, bearerKey, toolName, args, fetchImpl) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (bearerKey && String(bearerKey).trim()) {
+    headers.Authorization = `Bearer ${String(bearerKey).trim()}`;
+  }
+  const res = await fetchImpl(gatewayUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: `ext-${toolName}`,
+      method: 'tools/call',
+      params: { name: toolName, arguments: args },
+    }),
+  });
+  let payload = null;
+  try {
+    payload = await res.json();
+  } catch {
+    payload = null;
+  }
+  if (res.status === 429) {
+    const err = new Error(
+      payload?.error?.message ||
+        'Daily free live check limit (5/day) reached. Unlock 1,000 live checks with the $9 30-Day Starter Pass.',
+    );
+    err.quotaExceeded = true;
+    err.httpStatus = 429;
+    err.upgradeUrl = payload?.error?.data?.upgradeUrl || CREEM_STARTER_PASS_9_URL;
+    throw err;
+  }
+  if (!res.ok) {
+    throw new Error(`Hosted gateway HTTP ${res.status}`);
+  }
+  const remainingRaw = res.headers?.get?.('x-ratelimit-remaining');
+  const tier = res.headers?.get?.('x-plan-tier') || (bearerKey ? 'pro' : 'free-daily');
+  const remaining = remainingRaw !== null && remainingRaw !== undefined && remainingRaw !== '' ? Number(remainingRaw) : null;
+  const txt = payload?.result?.content?.[0]?.text || '';
+  let data = null;
+  try {
+    data = txt ? JSON.parse(txt) : payload?.result || null;
+  } catch {
+    data = null;
+  }
+  return { data, remaining, tier };
+}
 
-  for (const [ecosystem, names] of [
-    ['npm', npmNames],
-    ['pypi', pypiNames],
+function dedupePackagesMinimal(packages, ecosystem) {
+  const seen = new Set();
+  const out = [];
+  for (const p of packages || []) {
+    if (!p || p.ecosystem !== ecosystem || !p.name) continue;
+    const cleanName = String(p.name).trim();
+    if (!cleanName || seen.has(cleanName)) continue;
+    seen.add(cleanName);
+    const ver = p.version ? String(p.version).replace(/^[\^~>=<=\s]+/, '').trim() : '';
+    out.push(ver ? { name: cleanName, version: ver } : { name: cleanName });
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+
+async function verifyPackagesLiveDetailed(
+  packages,
+  bearerKey = '',
+  { fetchImpl = fetch, gatewayUrl = HOSTED_GATEWAY_MCP_URL, includeOsv = true } = {},
+) {
+  const npmPkgs = dedupePackagesMinimal(packages, 'npm');
+  const pypiPkgs = dedupePackagesMinimal(packages, 'pypi');
+  const liveFindings = [];
+  let remaining = null;
+  let tier = bearerKey ? 'pro' : 'free-daily';
+
+  for (const [ecosystem, minimalPkgs] of [
+    ['npm', npmPkgs],
+    ['pypi', pypiPkgs],
   ]) {
-    if (names.length === 0) continue;
-    const headers = { 'Content-Type': 'application/json' };
-    if (bearerKey) headers.Authorization = `Bearer ${bearerKey.trim()}`;
-    const res = await fetchImpl(gatewayUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: `ext-${ecosystem}`,
-        method: 'tools/call',
-        params: { name: 'registry-existence-age-batch', arguments: { ecosystem, packages: names } },
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`Hosted gateway HTTP ${res.status}`);
-    }
-    const rpc = await res.json();
-    const textPayload = rpc?.result?.content?.[0]?.text;
-    const parsed = textPayload ? JSON.parse(textPayload) : rpc?.result;
-    const results = Array.isArray(parsed?.results) ? parsed.results : [];
+    if (minimalPkgs.length === 0) continue;
+    const regRes = await callGatewayTool(
+      gatewayUrl,
+      bearerKey,
+      'registry-existence-age-batch',
+      { ecosystem, packages: minimalPkgs },
+      fetchImpl,
+    );
+    if (regRes.remaining !== null) remaining = regRes.remaining;
+    tier = regRes.tier || tier;
+
+    const results = Array.isArray(regRes.data?.results) ? regRes.data.results : [];
     for (const item of results) {
+      const pkgName = item.package || item.name;
+      if (!pkgName) continue;
       if (item.exists === false) {
-        const refPkg = packages.find((p) => p.ecosystem === ecosystem && p.name === item.package);
+        const refPkg = packages.find((p) => p.ecosystem === ecosystem && p.name === pkgName);
         liveFindings.push({
           code: 'SLOPSQUAT_PHANTOM_404',
           severity: 'CRITICAL',
           filePath: refPkg?.filePath || '',
           line: refPkg?.line || 1,
-          target: `${ecosystem}:${item.package}`,
-          detail: `LIVE REGISTRY CHECK: "${item.package}" returned 404 Not Found on ${ecosystem}. Possible AI-hallucinated phantom package!`,
+          target: `${ecosystem}:${pkgName}`,
+          detail: `LIVE REGISTRY CHECK: "${pkgName}" returned 404 Not Found on ${ecosystem}. Possible AI-hallucinated phantom package!`,
         });
       } else if (typeof item.ageDays === 'number' && item.ageDays < 30) {
-        const refPkg = packages.find((p) => p.ecosystem === ecosystem && p.name === item.package);
+        const refPkg = packages.find((p) => p.ecosystem === ecosystem && p.name === pkgName);
         liveFindings.push({
           code: 'SLOPSQUAT_NEWLY_PUBLISHED_RISK',
           severity: 'HIGH',
           filePath: refPkg?.filePath || '',
           line: refPkg?.line || 1,
-          target: `${ecosystem}:${item.package}`,
-          detail: `LIVE REGISTRY CHECK: "${item.package}" is only ${item.ageDays} days old on ${ecosystem}. Verify publisher authenticity.`,
+          target: `${ecosystem}:${pkgName}`,
+          detail: `LIVE REGISTRY CHECK: "${pkgName}" is only ${item.ageDays} days old on ${ecosystem}. Verify publisher authenticity.`,
         });
       }
     }
+
+    if (includeOsv && (remaining === null || remaining > 0)) {
+      try {
+        const osvRes = await callGatewayTool(
+          gatewayUrl,
+          bearerKey,
+          'osv-cve-query',
+          { ecosystem, packages: minimalPkgs },
+          fetchImpl,
+        );
+        if (osvRes.remaining !== null) remaining = osvRes.remaining;
+        tier = osvRes.tier || tier;
+        const osvResults = Array.isArray(osvRes.data?.results) ? osvRes.data.results : [];
+        for (const item of osvResults) {
+          const vulns = Array.isArray(item.vulns)
+            ? item.vulns
+            : Array.isArray(item.vulnerabilities)
+              ? item.vulnerabilities
+              : [];
+          if (vulns.length === 0) continue;
+          const pkgName = item.package || item.name;
+          const refPkg = packages.find((p) => p.ecosystem === ecosystem && p.name === pkgName);
+          const ids = vulns
+            .slice(0, 3)
+            .map((v) => (typeof v === 'string' ? v : v.id || 'OSV'))
+            .join(', ');
+          liveFindings.push({
+            code: 'SLOPSQUAT_LIVE_OSV_CVE',
+            severity: 'HIGH',
+            filePath: refPkg?.filePath || '',
+            line: refPkg?.line || 1,
+            target: `${ecosystem}:${pkgName}`,
+            detail: `LIVE OSV.dev CHECK: "${pkgName}" has ${vulns.length} known vulnerability advisory (${ids}). Upgrade version immediately.`,
+          });
+        }
+      } catch (err) {
+        if (err?.quotaExceeded) {
+          remaining = 0;
+        }
+      }
+    }
   }
-  return liveFindings;
+
+  return {
+    findings: liveFindings,
+    remaining,
+    tier,
+    checkedCount: npmPkgs.length + pypiPkgs.length,
+  };
+}
+
+async function verifyPackagesWithHostedGateway(packages, bearerKey = '', options = {}) {
+  const res = await verifyPackagesLiveDetailed(packages, bearerKey, { includeOsv: false, ...options });
+  return res.findings;
 }
 
 function buildSarifReport(audit, rootDir = '') {
@@ -468,8 +585,8 @@ function buildSarifReport(audit, rootDir = '') {
         tool: {
           driver: {
             name: 'AI SlopSquat & MCP Config Guard',
-            version: '1.0.1',
-            informationUri: 'https://tryouraitools.com/',
+            version: '1.0.4',
+            informationUri: 'https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat',
           },
         },
         results,
@@ -494,21 +611,29 @@ function buildMarkdownPrReport(audit) {
       ? 'No phantom package or MCP configuration risks detected.'
       : ['| Severity | Rule | Target | Location | Detail |', '| :--- | :--- | :--- | :--- | :--- |', ...rows].join('\n'),
     '',
+    '---',
+    '- **Web Security Audit**: https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat',
+    '- **Developer Toolkits**: https://tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat',
+    '- **EU E-Invoice 2027 Sandbox**: https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat',
+    '',
   ].join('\n');
 }
 
 module.exports = {
   HOSTED_GATEWAY_MCP_URL,
+  CREEM_STARTER_PASS_9_URL,
   CREEM_PRO_MONTHLY_URL,
   CREEM_PRO_ANNUAL_URL,
   KEY_CLAIM_URL,
   KEY_CLAIM_API_URL,
+  MANAGER_EXPENSE_NOTE,
   extractCheckoutId,
   claimKeyFromCheckoutId,
   isSupportedFile,
   scanFileContent,
   scanWorkspace,
   summarizeAudit,
+  verifyPackagesLiveDetailed,
   verifyPackagesWithHostedGateway,
   buildSarifReport,
   buildMarkdownPrReport,

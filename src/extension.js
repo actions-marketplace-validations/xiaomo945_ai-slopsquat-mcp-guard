@@ -6,7 +6,9 @@ const vscode = require('vscode');
 const {
   CREEM_PRO_ANNUAL_URL,
   CREEM_PRO_MONTHLY_URL,
+  CREEM_STARTER_PASS_9_URL,
   KEY_CLAIM_URL,
+  MANAGER_EXPENSE_NOTE,
   buildMarkdownPrReport,
   buildSarifReport,
   claimKeyFromCheckoutId,
@@ -15,6 +17,7 @@ const {
   scanFileContent,
   scanWorkspace,
   summarizeAudit,
+  verifyPackagesLiveDetailed,
   verifyPackagesWithHostedGateway,
 } = require('./scanner');
 
@@ -78,9 +81,14 @@ class GuardTreeProvider {
     if (el) return [];
     const items = [
       new GuardItem(
-        this.hasProKey ? 'Tier: PRO ACTIVE' : 'Tier: FREE (Static + 20/day Live)',
-        this.hasProKey ? 'Click to update key' : 'Upgrade $19/mo or $49/yr',
+        this.hasProKey ? 'Tier: PRO ACTIVE' : 'Tier: FREE (Local + 5/day Live Check)',
+        this.hasProKey ? 'Click to update key' : 'Unlock $9 Pass / $19/mo / $49/yr',
         { command: this.hasProKey ? 'slopsquatMcpGuard.activateKey' : 'slopsquatMcpGuard.openUpgrade', title: 'Manage Plan' },
+      ),
+      new GuardItem(
+        'Verify Live npm/PyPI 404 & OSV CVEs (5 free/day)',
+        'Opt-in: sends package names+versions only',
+        { command: 'slopsquatMcpGuard.verifyLiveRegistry', title: 'Verify Live Registry & CVEs' },
       ),
       ...(!this.hasProKey
         ? [
@@ -90,13 +98,13 @@ class GuardTreeProvider {
             }),
           ]
         : []),
-      new GuardItem('Scan Workspace (Free)', 'package.json, requirements.txt, mcp.json', {
+      new GuardItem('Scan Workspace (Free Local)', 'Zero-upload package.json, requirements.txt, mcp.json', {
         command: 'slopsquatMcpGuard.scanWorkspace',
         title: 'Scan Workspace',
       }),
       new GuardItem(
         'Pro Export: SARIF + PR Report',
-        this.hasProKey ? 'Writes .slopsquat-guard/' : 'Requires $19/mo Pro key',
+        this.hasProKey ? 'Writes .slopsquat-guard/' : 'Requires $9 Pass or Pro key',
         { command: 'slopsquatMcpGuard.exportProReport', title: 'Export Pro Report' },
       ),
     ];
@@ -153,15 +161,68 @@ function publishDiagnostics(collection, audit) {
 async function showUpgradePicker() {
   const pick = await vscode.window.showQuickPick(
     [
-      { label: 'Pro Monthly ($19/mo via Creem)', description: '1,000 live npm/PyPI/OSV checks + SARIF & PR Export', url: CREEM_PRO_MONTHLY_URL },
-      { label: 'Annual Pro Bundle ($49/yr via Creem)', description: 'Pro security toolkit + export unlock', url: CREEM_PRO_ANNUAL_URL },
-      { label: 'Already paid? Claim Bearer Key', description: 'Verify Creem checkout_id in 1 second', url: KEY_CLAIM_URL },
+      { label: '30-Day Starter Pass ($9 via Creem - Instant PDF/VAT Receipt)', description: '1,000 live npm/PyPI/OSV CVE checks + SARIF & PR Export (company card friendly)', url: CREEM_STARTER_PASS_9_URL },
+      { label: 'Starter Pro Monthly ($19/mo via Creem)', description: '1,000 live npm/PyPI/OSV checks/mo + SARIF & PR Export', url: CREEM_PRO_MONTHLY_URL },
+      { label: 'Annual Pro Bundle ($49/yr via Creem - Save 78%)', description: '10,000 live checks/mo + SARIF & PR Security Report Export', url: CREEM_PRO_ANNUAL_URL },
+      { label: 'Copy Manager Expense Note (60s Company Card Reimbursement)', description: 'Copies a 2-line Slack/email expense request with PDF/VAT receipt note', action: 'copyExpense' },
+      { label: 'Already paid? Claim Bearer Key online', description: 'Verify Creem checkout_id in 1 second', url: KEY_CLAIM_URL },
     ],
-    { placeHolder: 'Unlock Live Registry Verification & SARIF / PR Report Export' },
+    { placeHolder: 'Unlock Live Registry & OSV CVE Verification (Company card friendly: instant PDF/VAT receipt via Creem)' },
   );
+  if (pick?.action === 'copyExpense') {
+    await vscode.commands.executeCommand('slopsquatMcpGuard.copyExpenseNote');
+    return;
+  }
   if (pick?.url) {
     vscode.env.openExternal(vscode.Uri.parse(pick.url));
   }
+}
+
+function createCodeLensProvider(getState) {
+  const emitter = new vscode.EventEmitter();
+  return {
+    onDidChangeCodeLenses: emitter.event,
+    refresh() {
+      emitter.fire();
+    },
+    provideCodeLenses(document) {
+      const fp = document?.uri?.fsPath || '';
+      if (!isSupportedFile(fp)) return [];
+      const { lastAudit, remainingFree, hasProKey } = getState();
+      const fileFindings = (lastAudit?.findings || []).filter((f) => f.filePath === fp);
+      if (fileFindings.length === 0) return [];
+
+      const seenLines = new Set();
+      const lenses = [];
+      for (const f of fileFindings.slice(0, 12)) {
+        const lineIdx = Math.max(0, (f.line || 1) - 1);
+        if (seenLines.has(lineIdx)) continue;
+        seenLines.add(lineIdx);
+        const range = new vscode.Range(lineIdx, 0, lineIdx, 0);
+        if (!hasProKey && remainingFree === 0) {
+          lenses.push(
+            new vscode.CodeLens(range, {
+              title: '$(lock) 0/5 free live checks left - Unlock $9 / 30d Pass',
+              command: 'slopsquatMcpGuard.openUpgrade',
+            }),
+          );
+        } else {
+          const remLabel = hasProKey
+            ? 'Pro Live Check'
+            : typeof remainingFree === 'number'
+              ? `${remainingFree}/5 free left`
+              : '5 free/day';
+          lenses.push(
+            new vscode.CodeLens(range, {
+              title: `$(shield) Verify Live Registry & CVEs (${remLabel})`,
+              command: 'slopsquatMcpGuard.verifyLiveRegistry',
+            }),
+          );
+        }
+      }
+      return lenses;
+    },
+  };
 }
 
 function createQuickFixProvider() {
@@ -172,20 +233,20 @@ function createQuickFixProvider() {
       const actions = [];
       const first = relevant[0];
 
-      const infoAction = new vscode.CodeAction(
-        'SlopSquat Guard: Inspect Risk Details (Free)',
+      const liveAction = new vscode.CodeAction(
+        'SlopSquat Guard: Verify Live npm/PyPI 404 & OSV CVEs (5 free/day - package names only)',
         vscode.CodeActionKind.QuickFix,
       );
-      infoAction.command = {
-        command: 'slopsquatMcpGuard.showRiskInfo',
-        title: 'Show Risk Guidance',
-        arguments: [first.message],
+      liveAction.command = {
+        command: 'slopsquatMcpGuard.verifyLiveRegistry',
+        title: 'Verify Live Registry & OSV CVEs',
       };
-      infoAction.diagnostics = [first];
-      actions.push(infoAction);
+      liveAction.diagnostics = [first];
+      liveAction.isPreferred = true;
+      actions.push(liveAction);
 
       const proAction = new vscode.CodeAction(
-        'SlopSquat Pro: Verify Live Registry & Export SARIF/PR Report ($19/mo or $49/yr Creem)',
+        'SlopSquat Pro: Export Full SARIF & PR Security Report ($9 Pass / $19/mo / $49/yr)',
         vscode.CodeActionKind.QuickFix,
       );
       proAction.command = {
@@ -193,7 +254,6 @@ function createQuickFixProvider() {
         title: 'Run Pro Audit & Export',
       };
       proAction.diagnostics = [first];
-      proAction.isPreferred = true;
       actions.push(proAction);
 
       return actions;
@@ -204,39 +264,63 @@ function createQuickFixProvider() {
 function activate(context) {
   const diagnostics = vscode.languages.createDiagnosticCollection('slopsquat-mcp-guard');
   const treeProvider = new GuardTreeProvider();
+  let lastRemainingFree = null;
+  let lastHasProKey = false;
+  const codeLensProvider = createCodeLensProvider(() => ({
+    lastAudit: treeProvider.lastAudit,
+    remainingFree: lastRemainingFree,
+    hasProKey: lastHasProKey,
+  }));
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusBar.command = 'slopsquatMcpGuard.scanWorkspace';
   statusBar.tooltip = 'Click to run AI SlopSquat & MCP Config Guard scan';
   statusBar.show();
+
+  const supportedSelectors = [
+    { pattern: '**/package.json' },
+    { pattern: '**/requirements.txt' },
+    { pattern: '**/mcp.json' },
+    { pattern: '**/*.mcp.json' },
+    { pattern: '**/claude_desktop_config.json' },
+  ];
 
   vscode.window.registerTreeDataProvider('slopsquatMcpGuardView', treeProvider);
   context.subscriptions.push(
     diagnostics,
     statusBar,
     vscode.languages.registerCodeActionsProvider(
-      [
-        { pattern: '**/package.json' },
-        { pattern: '**/requirements.txt' },
-        { pattern: '**/mcp.json' },
-        { pattern: '**/*.mcp.json' },
-        { pattern: '**/claude_desktop_config.json' },
-      ],
+      supportedSelectors,
       createQuickFixProvider(),
       { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] },
     ),
+    vscode.languages.registerCodeLensProvider(supportedSelectors, codeLensProvider),
     vscode.commands.registerCommand('slopsquatMcpGuard.showRiskInfo', (detail) => {
       vscode.window.showInformationMessage(`SlopSquat & MCP Guard: ${String(detail || 'Verify package existence and pin exact versions.')}`);
+    }),
+    vscode.commands.registerCommand('slopsquatMcpGuard.copyExpenseNote', async () => {
+      await vscode.env.clipboard.writeText(MANAGER_EXPENSE_NOTE);
+      vscode.window.showInformationMessage(
+        'Copied 2-line Manager Expense Note to clipboard! Company card friendly: instant PDF/VAT receipt via Creem.',
+      );
     }),
   );
 
   function updateStatusBar(audit) {
     const m = audit.metrics;
     const total = m.criticalCount + m.highCount + m.warnCount;
+    if (!lastHasProKey && lastRemainingFree === 0) {
+      statusBar.text = '$(lock) 0/5 live checks - Unlock $9';
+      statusBar.command = 'slopsquatMcpGuard.openUpgrade';
+      statusBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+      return;
+    }
+    statusBar.command = 'slopsquatMcpGuard.scanWorkspace';
+    const quotaSuffix = !lastHasProKey && typeof lastRemainingFree === 'number' ? ` (${lastRemainingFree}/5 free)` : '';
     if (total > 0) {
-      statusBar.text = `$(warning) ${total} AI/MCP Risk${total === 1 ? '' : 's'} (${m.criticalCount} CRIT)`;
+      statusBar.text = `$(warning) ${total} AI/MCP Risk${total === 1 ? '' : 's'} (${m.criticalCount} CRIT)${quotaSuffix}`;
       statusBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
     } else {
-      statusBar.text = '$(shield) SlopSquat Guard: Clean';
+      statusBar.text = `$(shield) SlopSquat Guard: Clean${quotaSuffix}`;
       statusBar.backgroundColor = undefined;
     }
   }
@@ -246,9 +330,11 @@ function activate(context) {
     const root = folders[0]?.uri?.fsPath || '';
     const audit = root ? scanWorkspace(root) : summarizeAudit([], [], []);
     const key = await context.secrets.get(SECRET_KEY_ID);
+    lastHasProKey = Boolean(key);
     publishDiagnostics(diagnostics, audit);
+    treeProvider.refresh(audit, lastHasProKey);
     updateStatusBar(audit);
-    treeProvider.refresh(audit, Boolean(key));
+    codeLensProvider.refresh();
     return { audit, root };
   }
 
@@ -256,11 +342,77 @@ function activate(context) {
     vscode.commands.registerCommand('slopsquatMcpGuard.scanWorkspace', async () => {
       const { audit } = await runFreeScan();
       const m = audit.metrics;
-      vscode.window.showInformationMessage(
-        `SlopSquat & MCP Guard: ${audit.scannedFiles.length} file(s) scanned | ${m.criticalCount} CRITICAL, ${m.highCount} HIGH, ${m.warnCount} WARN.`,
+      const buttons = audit.packages.length > 0 ? ['Verify Live 404 & CVEs (5 free/day)'] : [];
+      const choice = await vscode.window.showInformationMessage(
+        `SlopSquat & MCP Guard: ${audit.scannedFiles.length} file(s), ${m.packageCount} pkg(s) | ${m.criticalCount} CRITICAL, ${m.highCount} HIGH, ${m.warnCount} WARN (100% local scan).`,
+        ...buttons,
       );
+      if (choice === 'Verify Live 404 & CVEs (5 free/day)') {
+        await vscode.commands.executeCommand('slopsquatMcpGuard.verifyLiveRegistry');
+        return;
+      }
       if (audit.scannedFiles.length > 0) {
         maybePromptForReview(context);
+      }
+    }),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('slopsquatMcpGuard.verifyLiveRegistry', async () => {
+      const { audit } = await runFreeScan();
+      if (!audit.packages || audit.packages.length === 0) {
+        vscode.window.showInformationMessage(
+          'No npm (package.json) or PyPI (requirements.txt) dependencies found in this workspace to check live.',
+        );
+        return;
+      }
+      const key = (await context.secrets.get(SECRET_KEY_ID)) || '';
+      try {
+        const liveRes = await verifyPackagesLiveDetailed(audit.packages, key, { includeOsv: true });
+        if (!key && typeof liveRes.remaining === 'number') {
+          lastRemainingFree = liveRes.remaining;
+        }
+        const merged = summarizeAudit(audit.scannedFiles, [...liveRes.findings, ...audit.findings], audit.packages);
+        publishDiagnostics(diagnostics, merged);
+        treeProvider.refresh(merged, Boolean(key));
+        updateStatusBar(merged);
+        codeLensProvider.refresh();
+
+        const remText =
+          liveRes.remaining !== null
+            ? ` (${liveRes.remaining} ${liveRes.tier === 'free-daily' ? 'free calls left today' : 'calls remaining'})`
+            : '';
+        const liveCount = liveRes.findings.length;
+        const buttons = liveCount > 0 && !key ? ['Export SARIF/PR ($9 Pass / Pro)'] : [];
+        const pick = await vscode.window.showInformationMessage(
+          `Live npm/PyPI & OSV.dev check (${liveRes.checkedCount} package names only, zero source sent)${remText}: ${liveCount} live risk(s) found.`,
+          ...buttons,
+        );
+        if (pick === 'Export SARIF/PR ($9 Pass / Pro)') {
+          await showUpgradePicker();
+        }
+        maybePromptForReview(context);
+      } catch (err) {
+        if (err && err.quotaExceeded) {
+          lastRemainingFree = 0;
+          updateStatusBar(audit);
+          codeLensProvider.refresh();
+          const choice = await vscode.window.showWarningMessage(
+            'Daily free live check limit (5/day) reached! Unlock 1,000 live npm/PyPI/OSV CVE checks + SARIF export (Company card friendly: instant PDF/VAT receipt via Creem):',
+            'Get $9 Starter Pass (30d)',
+            'Copy Manager Expense Note',
+            'Enter Checkout ID (ch_...)',
+          );
+          if (choice === 'Get $9 Starter Pass (30d)') {
+            vscode.env.openExternal(vscode.Uri.parse(CREEM_STARTER_PASS_9_URL));
+          } else if (choice === 'Copy Manager Expense Note') {
+            await vscode.commands.executeCommand('slopsquatMcpGuard.copyExpenseNote');
+          } else if (choice === 'Enter Checkout ID (ch_...)') {
+            await vscode.commands.executeCommand('slopsquatMcpGuard.activateKey');
+          }
+          return;
+        }
+        vscode.window.showErrorMessage(`Live registry check failed: ${err.message}`);
       }
     }),
   );
@@ -303,12 +455,14 @@ function activate(context) {
       const key = await context.secrets.get(SECRET_KEY_ID);
       if (!key) {
         const choice = await vscode.window.showWarningMessage(
-          'Pro SARIF & PR Security Report export requires an active Pro key ($19/mo or $49/yr via Creem).',
-          'Upgrade Now',
-          'Enter Key',
+          'Pro SARIF & PR Security Report export requires a $9 30-Day Starter Pass, $19/mo Starter Pro, or $49/yr Annual key via Creem.',
+          'Get $9 Starter Pass (30d)',
+          'All Plans ($19/mo / $49/yr)',
+          'Enter Checkout ID / Key',
         );
-        if (choice === 'Upgrade Now') await showUpgradePicker();
-        if (choice === 'Enter Key') await vscode.commands.executeCommand('slopsquatMcpGuard.activateKey');
+        if (choice === 'Get $9 Starter Pass (30d)') vscode.env.openExternal(vscode.Uri.parse(CREEM_STARTER_PASS_9_URL));
+        if (choice === 'All Plans ($19/mo / $49/yr)') await showUpgradePicker();
+        if (choice === 'Enter Checkout ID / Key') await vscode.commands.executeCommand('slopsquatMcpGuard.activateKey');
         return;
       }
 
