@@ -3,12 +3,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const HOSTED_GATEWAY_MCP_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/mcp';
+const HOSTED_GATEWAY_MCP_URL = 'https://slopsquat-api.tryouraitools.com/mcp';
 const CREEM_STARTER_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
 const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1';
 const CREEM_PRO_ANNUAL_URL = 'https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv';
-const KEY_CLAIM_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim';
-const KEY_CLAIM_API_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/v1/keys/claim';
+const KEY_CLAIM_URL = 'https://slopsquat-api.tryouraitools.com/claim';
+const KEY_CLAIM_API_URL = 'https://slopsquat-api.tryouraitools.com/v1/keys/claim';
 const MANAGER_EXPENSE_NOTE =
   'Quick security request: I am using AI SlopSquat & MCP Guard in our IDE to block hallucinated packages and unsafe MCP configs before merge. Can I expense the $9/30d Starter Pass (or $49/yr Annual Pro Bundle)? Instant PDF/VAT receipt via Creem included.';
 

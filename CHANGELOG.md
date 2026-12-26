@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.6 (2026-12-26)
+- Migrated Hosted MCP & Creem key-claim endpoints from `*.workers.dev` to branded custom domain `https://slopsquat-api.tryouraitools.com` for enterprise procurement trust.
+
 ## 1.0.5 (2026-12-26)
 - Replaced `onStartupFinished` with lazy `workspaceContains` (`package.json`, `requirements.txt`, `mcp.json`) & command/view activation for instant status bar protection and faster IDE boot.
 - Added above-the-fold `Free Online Web Tool` link in README driving traffic to `tryouraitools.com/tools/vibecheck-rls-claude-audit/`.

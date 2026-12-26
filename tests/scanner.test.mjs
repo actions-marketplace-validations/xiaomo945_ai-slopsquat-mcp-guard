@@ -121,7 +121,7 @@ test('package.json manifest and README are valid for Open VSX & VS Code Marketpl
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'ai-slopsquat-mcp-guard');
-  assert.equal(pkg.version, '1.0.5');
+  assert.equal(pkg.version, '1.0.6');
   assert.ok(pkg.homepage.includes('utm_campaign=exp004_slopsquat'));
   assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 6);
   assert.ok(MANAGER_EXPENSE_NOTE.includes('PDF/VAT receipt via Creem'));
@@ -199,7 +199,7 @@ test('verifyPackagesLiveDetailed sends only minimal {name,version} objects, catc
 test('extractCheckoutId and claimKeyFromCheckoutId support 1-step in-IDE activation from raw ch_ ID or URL', async () => {
   assert.equal(extractCheckoutId('ch_annual_49_abc123'), 'ch_annual_49_abc123');
   assert.equal(
-    extractCheckoutId('https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim?checkout_id=ch_url_7890'),
+    extractCheckoutId('https://slopsquat-api.tryouraitools.com/claim?checkout_id=ch_url_7890'),
     'ch_url_7890',
   );
   assert.equal(extractCheckoutId('https://www.creem.io/checkout/prod_4jslo9QjLAJehF1jED0zLv/ch_path_5555'), 'ch_path_5555');
