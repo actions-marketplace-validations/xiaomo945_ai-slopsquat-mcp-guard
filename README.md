@@ -1,3 +1,5 @@
+[![Listed in ToolIndex](https://toolindex.org/badges/toolindex.svg)](https://toolindex.org/)
+
 ﻿# AI SlopSquat & MCP Config Guard (VS Code, Open VSX & GitHub Action)
 
 Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding supply-chain attacks** and **misconfigured MCP servers** (`Copy Manager Expense Note` for instant PDF/VAT receipt via Creem).
