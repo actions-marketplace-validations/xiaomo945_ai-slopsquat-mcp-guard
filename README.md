@@ -1,18 +1,25 @@
-# AI SlopSquat & MCP Config Guard (Open VSX & VS Code)
+﻿# AI SlopSquat & MCP Config Guard (VS Code, Open VSX & GitHub Action)
 
-Protect Cursor, Windsurf, VS Code, and VSCodium projects from **AI coding supply-chain attacks (slopsquatting)** and **misconfigured MCP servers**.
+Protect **Cursor, Windsurf, VS Code, and VSCodium** projects from **AI coding supply-chain attacks (slopsquatting)** and **misconfigured MCP servers**. Company card friendly: instant Creem PDF/VAT receipt for 60-second expense reimbursement.
+
+- **Install on Microsoft VS Code Marketplace**: [marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard)
+- **Install on Open VSX (Cursor / Windsurf / VSCodium / Antigravity)**: [open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard)
+- **GitHub Marketplace Action**: [github.com/marketplace/actions/ai-slopsquat-mcp-config-guard](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
+- **Free Browser Companion Scanner**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat)
 
 > **Upgrade to Pro (Instant 1-Step IDE Activation, No Account Required):**
-> - **Annual Pro Bundle ($49/yr - Best Value, 10,000 live checks/mo)**: [Get Annual Pro via Creem](https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv)
+> - **30-Day Starter Pass ($9 one-time for 30 days, no auto-renew, 1,000 live checks)**: [Get $9 Starter Pass via Creem](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)
+> - **Annual Pro Bundle ($49/yr, Best Value, 10,000 live checks/mo)**: [Get Annual Pro via Creem](https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv)
 > - **Starter Pro Monthly ($19/mo, 1,000 live checks/mo, cancel anytime)**: [Get Monthly Pro via Creem](https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1)
-> - **Instant Activation**: After checkout, paste your Creem checkout ID (`ch_...`) directly into Command Palette -> `SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID` (or claim online at [Hosted MCP Gateway /claim](https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim)).
+> - **Instant Activation**: Paste your Creem checkout ID (`ch_...`) directly into Command Palette -> `SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID` (or claim online at [Hosted MCP Gateway /claim](https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim)).
 
-| Capability | Free (Built-In) | Starter Pro ($19/mo) | Annual Pro Bundle ($49/yr) |
-| :--- | :---: | :---: | :---: |
-| Local zero-upload `package.json`, `requirements.txt` & `mcp.json` scan | Unlimited | Unlimited | Unlimited |
-| Live npm/PyPI 404, 30-day age & OSV CVE checks | 20/day | 1,000/mo | 10,000/mo |
-| 1-Click SARIF 2.1.0 & PR Markdown Security Report Export | - | Included | Included |
-| Account creation required? | None | None (1-field IDE key) | None (1-field IDE key) |
+| Capability | Free (Built-In) | 30-Day Pass ($9) | Starter Pro ($19/mo) | Annual Pro ($49/yr) |
+| :--- | :---: | :---: | :---: | :---: |
+| Local zero-upload `package.json`, `requirements.txt` & `mcp.json` scan | Unlimited | Unlimited | Unlimited | Unlimited |
+| Live npm/PyPI 404, 30-day age & OSV CVE checks | 5/day | 1,000 / 30d | 1,000/mo | 10,000/mo |
+| 1-Click SARIF 2.1.0 & PR Markdown Security Report Export | - | Included | Included | Included |
+| Inline CodeLens + Manager Expense Note | Included | Included | Included | Included |
+| Account creation required? | None | None (1-field key) | None (1-field key) | None (1-field key) |
 
 ## What It Catches Free (100% Local Zero-Upload Static Scan)
 1. **`package.json` & `requirements.txt` Phantom / Slopsquat Risks**:
@@ -24,14 +31,6 @@ Protect Cursor, Windsurf, VS Code, and VSCodium projects from **AI coding supply
    - Unpinned `npx -y <pkg>` or `uvx <pkg>` commands without explicit `@version` pin (supply-chain rug-pull risk)
    - Overly permissive filesystem roots (`/` or `C:\`) passed to filesystem MCP servers
    - Unencrypted `http://` remote MCP URLs (non-localhost)
-
-## Pro Audit & Export ($19/mo or $49/yr via Creem)
-- **Live npm / PyPI Existence, 30-Day Age & OSV CVE Check** via our Hosted MCP Gateway (`https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/mcp`, includes 20 free daily calls without signup).
-- **1-Click SARIF 2.1.0 & Markdown PR Security Report Export** (writes `.slopsquat-guard/report.sarif.json` and `.slopsquat-guard/PR_SECURITY_REPORT.md` for GitHub Code Scanning & PR reviews).
-- **Instant Activation**:
-  - Starter Pro Export ($19/mo, 1,000 live checks/mo, cancel anytime): `https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1`
-  - Annual Pro Bundle ($49/yr via Creem): `https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv`
-  - Self-serve Bearer key claim: `https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim`
 
 ## GitHub Action (CI/CD Supply-Chain Gate)
 Block AI-hallucinated phantom packages and exposed MCP server credentials in every pull request:
@@ -52,15 +51,11 @@ jobs:
           fail-on-critical: 'false'
 ```
 
-## Publish Commands (Open VSX & VS Code Marketplace)
+## Full Toolkit Hub
+- Browse all free zero-upload utilities & compliance kits: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat)
+
+## Local Build & Test
 ```bash
-# Run unit tests & build .vsix locally
 npm test
 npm run package
-
-# Publish to Open VSX (Cursor / Windsurf / VSCodium / Antigravity)
-npx ovsx publish ai-slopsquat-mcp-guard-1.0.1.vsix -p "$OVSX_TOKEN"
-
-# Publish to VS Code Marketplace
-npx @vscode/vsce publish --packagePath ai-slopsquat-mcp-guard-1.0.1.vsix -p "$VSCE_PAT"
 ```
