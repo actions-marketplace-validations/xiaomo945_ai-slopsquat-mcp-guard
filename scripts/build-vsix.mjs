@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-// Standard CRC-32 + PKZIP Store builder (zero external deps, 100% OPC / VSIX compliant)
+// Standard CRC-32 + PKZIP DEFLATE builder (zero external deps, 100% OPC / VSIX / Open VSX compliant)
+// Open VSX rejects ZIP_STORED (method 0) with HTTP 406; always emit ZIP_DEFLATED (method 8).
 const CRC_TABLE = new Uint32Array(256);
 for (let i = 0; i < 256; i += 1) {
   let c = i;
@@ -24,33 +26,34 @@ function buildZip(entries) {
   let offset = 0;
   for (const e of entries) {
     const nameBytes = Buffer.from(e.name, 'utf8');
-    const data = Buffer.isBuffer(e.data) ? e.data : Buffer.from(e.data, 'utf8');
-    const sum = crc32(data);
+    const rawData = Buffer.isBuffer(e.data) ? e.data : Buffer.from(e.data, 'utf8');
+    const compressed = zlib.deflateRawSync(rawData, { level: 9 });
+    const sum = crc32(rawData);
     const lfh = Buffer.alloc(30);
     lfh.writeUInt32LE(0x04034b50, 0);
     lfh.writeUInt16LE(20, 4);
     lfh.writeUInt16LE(0, 6);
-    lfh.writeUInt16LE(0, 8);
+    lfh.writeUInt16LE(8, 8);
     lfh.writeUInt16LE(0, 10);
     lfh.writeUInt16LE(0x5821, 12);
     lfh.writeUInt32LE(sum, 14);
-    lfh.writeUInt32LE(data.length, 18);
-    lfh.writeUInt32LE(data.length, 22);
+    lfh.writeUInt32LE(compressed.length, 18);
+    lfh.writeUInt32LE(rawData.length, 22);
     lfh.writeUInt16LE(nameBytes.length, 26);
     lfh.writeUInt16LE(0, 28);
-    localParts.push(lfh, nameBytes, data);
+    localParts.push(lfh, nameBytes, compressed);
 
     const cdh = Buffer.alloc(46);
     cdh.writeUInt32LE(0x02014b50, 0);
     cdh.writeUInt16LE(20, 4);
     cdh.writeUInt16LE(20, 6);
     cdh.writeUInt16LE(0, 8);
-    cdh.writeUInt16LE(0, 10);
+    cdh.writeUInt16LE(8, 10);
     cdh.writeUInt16LE(0, 12);
     cdh.writeUInt16LE(0x5821, 14);
     cdh.writeUInt32LE(sum, 16);
-    cdh.writeUInt32LE(data.length, 20);
-    cdh.writeUInt32LE(data.length, 24);
+    cdh.writeUInt32LE(compressed.length, 20);
+    cdh.writeUInt32LE(rawData.length, 24);
     cdh.writeUInt16LE(nameBytes.length, 28);
     cdh.writeUInt16LE(0, 30);
     cdh.writeUInt16LE(0, 32);
@@ -60,7 +63,7 @@ function buildZip(entries) {
     cdh.writeUInt32LE(offset, 42);
     centralParts.push(cdh, nameBytes);
 
-    offset += lfh.length + nameBytes.length + data.length;
+    offset += lfh.length + nameBytes.length + compressed.length;
   }
   const cdSize = centralParts.reduce((s, b) => s + b.length, 0);
   const eocd = Buffer.alloc(22);
