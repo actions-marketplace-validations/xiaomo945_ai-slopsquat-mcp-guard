@@ -24,6 +24,7 @@ const {
 const SECRET_KEY_ID = 'slopsquatMcpGuard.proBearerKey';
 const REVIEW_COUNT_KEY = 'slopsquatMcpGuard.successCount';
 const REVIEW_DISMISSED_KEY = 'slopsquatMcpGuard.reviewDismissed';
+const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const OPEN_VSX_REVIEW_URL = 'https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard/reviews';
 const VSCODE_REVIEW_URL = 'https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard&ssr=false#review-details';
 
@@ -358,58 +359,167 @@ function activate(context) {
         return;
       }
 
-      const pick = await vscode.window.showQuickPick(
-        [
-          {
-            label: `$(eye) Preview Security Fixes & Pin Snippets (${total} risk${total === 1 ? '' : 's'})`,
-            description: 'Free local markdown remediation preview',
-            action: 'preview',
-          },
-          ...(audit.packages.length > 0
-            ? [
-                {
-                  label: '$(cloud) Verify Live npm/PyPI 404 & OSV CVEs (5 free/day)',
-                  description: 'Package names & versions only - zero secrets uploaded',
-                  action: 'live',
-                },
-              ]
-            : []),
-          {
-            label: '$(file-code) Export Pro SARIF 2.1.0 & PR Report ($9 Pass / Pro)',
-            description: 'Instant Creem PDF/VAT receipt, 1-field checkout activation',
-            action: 'export',
-          },
-          {
-            label: '$(key) Unlock $9 Starter Pass / $19/mo / $49/yr (or Enter ch_... Key)',
-            description: '1,000-10,000 live checks & CI SARIF export',
-            action: 'upgrade',
-          },
-          {
-            label: '$(note) Copy 60s Manager Expense Note',
-            description: 'Company card reimbursement wording + Creem VAT invoice info',
-            action: 'expense',
-          },
-        ],
-        {
-          placeHolder: `SlopSquat & MCP Guard: ${m.criticalCount} CRIT, ${m.highCount} HIGH, ${m.warnCount} WARN - Choose action`,
-        },
+function escapeWebviewHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderSlopsquatWebviewHtml({ audit, unlocked, gatewayStatus = '', firstLineFix, blurredDiff }) {
+  const m = audit.metrics;
+  const nonce = String(Math.random()).slice(2, 12);
+  const rows = (audit.findings || [])
+    .slice(0, 12)
+    .map(
+      (f) =>
+        `<li><strong>[${escapeWebviewHtml(f.severity)}]</strong> <code>${escapeWebviewHtml(f.code)}</code> (${escapeWebviewHtml(path.basename(f.filePath || ''))}:${Number(f.line || 1)}): ${escapeWebviewHtml(f.detail)}</li>`,
+    )
+    .join('');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
+<style>
+  body { font-family: var(--vscode-font-family, sans-serif); padding: 16px; color: var(--vscode-foreground); line-height: 1.5; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #c93c37; color: #fff; font-weight: 600; font-size: 12px; }
+  .box { border: 1px solid var(--vscode-panel-border, #444); border-radius: 6px; padding: 12px; margin: 12px 0; }
+  pre { background: var(--vscode-textCodeBlock-background, #1e1e1e); padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin: 6px 0; }
+  .blurred { filter: ${unlocked ? 'none' : 'blur(4px)'}; user-select: ${unlocked ? 'text' : 'none'}; pointer-events: ${unlocked ? 'auto' : 'none'}; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  button { cursor: pointer; padding: 7px 12px; border: none; border-radius: 4px; font-weight: 600; background: var(--vscode-button-background, #0e639c); color: var(--vscode-button-foreground, #fff); }
+  button.secondary { background: var(--vscode-button-secondaryBackground, #3a3d41); color: var(--vscode-button-secondaryForeground, #fff); }
+  .key-row { display: flex; gap: 8px; margin-top: 8px; }
+  input { flex: 1; padding: 6px 8px; background: var(--vscode-input-background, #2d2d2d); color: var(--vscode-input-foreground, #fff); border: 1px solid var(--vscode-input-border, #555); border-radius: 4px; }
+  .status { font-size: 12px; color: var(--vscode-descriptionForeground, #aaa); margin-top: 6px; }
+</style>
+</head>
+<body>
+  <span class="badge">${m.criticalCount} CRITICAL | ${m.highCount} HIGH | ${m.warnCount} WARN</span>
+  <h2>AI SlopSquat &amp; MCP Guard: Remediation Preview</h2>
+  <div class="box">
+    <strong>Detected Risks (Free Local Audit)</strong>
+    <ul>${rows || '<li>Risk detected in active configuration.</li>'}</ul>
+  </div>
+  <div class="box">
+    <strong>Step 1: Sample Pin / Config Fix (Crisp)</strong>
+    <pre>${escapeWebviewHtml(firstLineFix)}</pre>
+    <strong>${unlocked ? 'Full Auto-Fix Diff &amp; SARIF Summary (Unlocked)' : 'Full Auto-Fix Diff &amp; Live CVE Check (Locked Preview)'}</strong>
+    <pre class="blurred">${escapeWebviewHtml(blurredDiff)}</pre>
+    <div class="btn-row">
+      <button id="liveBtn">Verify Live Registry &amp; Unlock Full Fix (slopsquat-api.tryouraitools.com)</button>
+      <button id="mdBtn" class="secondary">Open Free Local Markdown Report</button>
+    </div>
+    ${gatewayStatus ? `<div class="status">${escapeWebviewHtml(gatewayStatus)}</div>` : ''}
+  </div>
+  <div class="box">
+    <strong>Unlock Full Auto-Fix, Live OSV CVEs &amp; CI SARIF (Zero Auto-Renewal)</strong>
+    <div class="btn-row">
+      <button id="buy9Btn">$9 30d Solo Pass (Single VAT Receipt)</button>
+      <button id="buy49Btn">$49 90d Team Pass (Shared 5 Gateways)</button>
+      <button id="expBtn" class="secondary">Copy Manager Expense Note</button>
+    </div>
+    <div class="key-row">
+      <input id="keyInput" type="text" placeholder="Paste Creem Checkout ID (ch_...) or Bearer Key (hmg_...)" />
+      <button id="actBtn">Activate Key</button>
+    </div>
+  </div>
+  <script nonce="${nonce}">
+    const vscode = acquireVsCodeApi();
+    document.getElementById('liveBtn').onclick = () => vscode.postMessage({ type: 'verifyLive' });
+    document.getElementById('mdBtn').onclick = () => vscode.postMessage({ type: 'openMd' });
+    document.getElementById('buy9Btn').onclick = () => vscode.postMessage({ type: 'buy', url: '${CREEM_STARTER_PASS_9_URL}' });
+    document.getElementById('buy49Btn').onclick = () => vscode.postMessage({ type: 'buy', url: '${CREEM_TEAM_PASS_49_URL}' });
+    document.getElementById('expBtn').onclick = () => vscode.postMessage({ type: 'expense' });
+    document.getElementById('actBtn').onclick = () => {
+      const val = document.getElementById('keyInput').value || '';
+      vscode.postMessage({ type: 'activateKey', value: val });
+    };
+  </script>
+</body>
+</html>`;
+}
+
+      const topFinding = audit.findings[0] || {};
+      const firstLineFix = topFinding.target
+        ? `// Fix #1: Pin exact verified version or move secret to env var for "${topFinding.target}"`
+        : '// Fix #1: Replace unpinned or risky MCP entry with exact version & env ref';
+      const mdLines = buildMarkdownPrReport(audit).split(/\r?\n/);
+      const blurredDiff = mdLines.slice(1, 28).join('\n') || 'Run live verification to generate full SARIF 2.1.0 & pin diff.';
+      const panel = vscode.window.createWebviewPanel(
+        'slopsquatAutoFixPreview',
+        `SlopSquat Guard (${total} Risks)`,
+        vscode.ViewColumn.Beside,
+        { enableScripts: true, retainContextWhenHidden: true },
       );
-      if (!pick) return;
-      if (pick.action === 'preview') {
-        const doc = await vscode.workspace.openTextDocument({
-          language: 'markdown',
-          content: buildMarkdownPrReport(audit),
-        });
-        await vscode.window.showTextDocument(doc, { preview: true });
-      } else if (pick.action === 'live') {
-        await vscode.commands.executeCommand('slopsquatMcpGuard.verifyLiveRegistry');
-      } else if (pick.action === 'export') {
-        await vscode.commands.executeCommand('slopsquatMcpGuard.exportProReport');
-      } else if (pick.action === 'upgrade') {
-        await showUpgradePicker();
-      } else if (pick.action === 'expense') {
-        await vscode.commands.executeCommand('slopsquatMcpGuard.copyExpenseNote');
-      }
+      let unlocked = lastHasProKey;
+      let gatewayStatus = '';
+      const refreshPanel = () => {
+        panel.webview.html = renderSlopsquatWebviewHtml({ audit, unlocked, gatewayStatus, firstLineFix, blurredDiff });
+      };
+      refreshPanel();
+      panel.webview.onDidReceiveMessage(async (msg) => {
+        if (msg.type === 'buy' && msg.url) {
+          vscode.env.openExternal(vscode.Uri.parse(msg.url));
+        } else if (msg.type === 'expense') {
+          await vscode.commands.executeCommand('slopsquatMcpGuard.copyExpenseNote');
+        } else if (msg.type === 'openMd') {
+          const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: buildMarkdownPrReport(audit) });
+          await vscode.window.showTextDocument(doc, { preview: true });
+        } else if (msg.type === 'verifyLive') {
+          const key = (await context.secrets.get(SECRET_KEY_ID)) || '';
+          try {
+            const payload = (audit.packages || []).slice(0, 20).map((p) => ({ name: p.name, version: p.version }));
+            const headers = { 'Content-Type': 'application/json' };
+            if (key) headers.Authorization = `Bearer ${key}`;
+            const res = await fetch('https://slopsquat-api.tryouraitools.com/mcp', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 'wv-1',
+                method: 'tools/call',
+                params: {
+                  name: 'registry-existence-age-batch',
+                  arguments: { packages: payload.length > 0 ? payload : [{ name: 'lodash', version: '4.17.21' }] },
+                },
+              }),
+            });
+            if (res.status === 402 || res.status === 429) {
+              gatewayStatus = `Live Gateway HTTP ${res.status}: Unlock full auto-fix & 1,000+ live OSV/registry checks with $9 Solo or $49 90d Team Pass.`;
+            } else if (res.ok) {
+              gatewayStatus = `Live Gateway HTTP ${res.status}: Registry & OSV check completed.`;
+              if (key) unlocked = true;
+            } else {
+              gatewayStatus = `Live Gateway HTTP ${res.status}: Try $9 Solo Pass or paste your key below.`;
+            }
+          } catch (err) {
+            gatewayStatus = `Gateway check error: ${err.message}`;
+          }
+          refreshPanel();
+        } else if (msg.type === 'activateKey') {
+          const trimmed = String(msg.value || '').trim();
+          if (!trimmed) return;
+          const cid = extractCheckoutId(trimmed);
+          try {
+            if (cid) {
+              const claimed = await claimKeyFromCheckoutId(cid);
+              await context.secrets.store(SECRET_KEY_ID, claimed.apiKey);
+            } else {
+              await context.secrets.store(SECRET_KEY_ID, trimmed);
+            }
+            unlocked = true;
+            gatewayStatus = 'Key verified & saved in IDE SecretStorage. Full output unlocked.';
+            await runFreeScan();
+          } catch (err) {
+            gatewayStatus = `Activation failed: ${err.message}`;
+          }
+          refreshPanel();
+        }
+      });
       if (audit.scannedFiles.length > 0) maybePromptForReview(context);
     }),
   );

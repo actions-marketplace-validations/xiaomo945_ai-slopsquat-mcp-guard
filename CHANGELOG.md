@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8 (2026-12-26)
+- Upgraded StatusBar click into an interactive in-editor Auto-Fix Webview Panel (`createWebviewPanel`) featuring full free risk diagnostics, CSS-blurred remediation diff preview, 1-click live `slopsquat-api.tryouraitools.com` gateway verification, `$9` 30d Solo / `$49` 90d Team Pass Creem checkouts, and inline `ch_...` license activation.
+- Tightened marketplace description under 180 characters (`KB_20` ASO alignment).
+
 ## 1.0.7 (2026-12-26)
 - Added lazy `onLanguage` (`json`, `jsonc`, `pip-requirements`) + active/opened editor auto-scan so single-file opens update the Status Bar immediately with zero popups.
 - Upgraded Status Bar click action into a 1-click Remediation Preview & Pro Upgrade QuickPick (`Preview Security Fixes`, `Verify Live CVEs`, `Export SARIF`, `Copy Manager Expense Note`).
