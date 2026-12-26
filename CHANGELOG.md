@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 (2026-12-26)
+- Added lazy `onLanguage` (`json`, `jsonc`, `pip-requirements`) + active/opened editor auto-scan so single-file opens update the Status Bar immediately with zero popups.
+- Upgraded Status Bar click action into a 1-click Remediation Preview & Pro Upgrade QuickPick (`Preview Security Fixes`, `Verify Live CVEs`, `Export SARIF`, `Copy Manager Expense Note`).
+
 ## 1.0.6 (2026-12-26)
 - Migrated Hosted MCP & Creem key-claim endpoints from `*.workers.dev` to branded custom domain `https://slopsquat-api.tryouraitools.com` for enterprise procurement trust.
 

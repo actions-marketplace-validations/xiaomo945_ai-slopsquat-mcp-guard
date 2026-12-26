@@ -317,7 +317,7 @@ function activate(context) {
     statusBar.command = 'slopsquatMcpGuard.scanWorkspace';
     const quotaSuffix = !lastHasProKey && typeof lastRemainingFree === 'number' ? ` (${lastRemainingFree}/5 free)` : '';
     if (total > 0) {
-      statusBar.text = `$(warning) ${total} AI/MCP Risk${total === 1 ? '' : 's'} (${m.criticalCount} CRIT)${quotaSuffix}`;
+      statusBar.text = `$(warning) ${total} AI/MCP Risk${total === 1 ? '' : 's'} (Fix)${quotaSuffix}`;
       statusBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
     } else {
       statusBar.text = `$(shield) SlopSquat Guard: Clean${quotaSuffix}`;
@@ -328,7 +328,14 @@ function activate(context) {
   async function runFreeScan() {
     const folders = vscode.workspace.workspaceFolders || [];
     const root = folders[0]?.uri?.fsPath || '';
-    const audit = root ? scanWorkspace(root) : summarizeAudit([], [], []);
+    let audit = root ? scanWorkspace(root) : summarizeAudit([], [], []);
+    if (audit.scannedFiles.length === 0) {
+      const doc = vscode.window.activeTextEditor?.document;
+      if (doc && doc.uri?.scheme === 'file' && isSupportedFile(doc.uri.fsPath)) {
+        const res = scanFileContent(doc.uri.fsPath, doc.getText());
+        audit = summarizeAudit([doc.uri.fsPath], res.findings, res.packages);
+      }
+    }
     const key = await context.secrets.get(SECRET_KEY_ID);
     lastHasProKey = Boolean(key);
     publishDiagnostics(diagnostics, audit);
@@ -342,18 +349,68 @@ function activate(context) {
     vscode.commands.registerCommand('slopsquatMcpGuard.scanWorkspace', async () => {
       const { audit } = await runFreeScan();
       const m = audit.metrics;
-      const buttons = audit.packages.length > 0 ? ['Verify Live 404 & CVEs (5 free/day)'] : [];
-      const choice = await vscode.window.showInformationMessage(
-        `SlopSquat & MCP Guard: ${audit.scannedFiles.length} file(s), ${m.packageCount} pkg(s) | ${m.criticalCount} CRITICAL, ${m.highCount} HIGH, ${m.warnCount} WARN (100% local scan).`,
-        ...buttons,
-      );
-      if (choice === 'Verify Live 404 & CVEs (5 free/day)') {
-        await vscode.commands.executeCommand('slopsquatMcpGuard.verifyLiveRegistry');
+      const total = m.criticalCount + m.highCount + m.warnCount;
+      if (total === 0) {
+        vscode.window.showInformationMessage(
+          `SlopSquat & MCP Guard: Clean (${audit.scannedFiles.length} file(s), ${m.packageCount} pkg(s) checked locally).`,
+        );
+        if (audit.scannedFiles.length > 0) maybePromptForReview(context);
         return;
       }
-      if (audit.scannedFiles.length > 0) {
-        maybePromptForReview(context);
+
+      const pick = await vscode.window.showQuickPick(
+        [
+          {
+            label: `$(eye) Preview Security Fixes & Pin Snippets (${total} risk${total === 1 ? '' : 's'})`,
+            description: 'Free local markdown remediation preview',
+            action: 'preview',
+          },
+          ...(audit.packages.length > 0
+            ? [
+                {
+                  label: '$(cloud) Verify Live npm/PyPI 404 & OSV CVEs (5 free/day)',
+                  description: 'Package names & versions only - zero secrets uploaded',
+                  action: 'live',
+                },
+              ]
+            : []),
+          {
+            label: '$(file-code) Export Pro SARIF 2.1.0 & PR Report ($9 Pass / Pro)',
+            description: 'Instant Creem PDF/VAT receipt, 1-field checkout activation',
+            action: 'export',
+          },
+          {
+            label: '$(key) Unlock $9 Starter Pass / $19/mo / $49/yr (or Enter ch_... Key)',
+            description: '1,000-10,000 live checks & CI SARIF export',
+            action: 'upgrade',
+          },
+          {
+            label: '$(note) Copy 60s Manager Expense Note',
+            description: 'Company card reimbursement wording + Creem VAT invoice info',
+            action: 'expense',
+          },
+        ],
+        {
+          placeHolder: `SlopSquat & MCP Guard: ${m.criticalCount} CRIT, ${m.highCount} HIGH, ${m.warnCount} WARN - Choose action`,
+        },
+      );
+      if (!pick) return;
+      if (pick.action === 'preview') {
+        const doc = await vscode.workspace.openTextDocument({
+          language: 'markdown',
+          content: buildMarkdownPrReport(audit),
+        });
+        await vscode.window.showTextDocument(doc, { preview: true });
+      } else if (pick.action === 'live') {
+        await vscode.commands.executeCommand('slopsquatMcpGuard.verifyLiveRegistry');
+      } else if (pick.action === 'export') {
+        await vscode.commands.executeCommand('slopsquatMcpGuard.exportProReport');
+      } else if (pick.action === 'upgrade') {
+        await showUpgradePicker();
+      } else if (pick.action === 'expense') {
+        await vscode.commands.executeCommand('slopsquatMcpGuard.copyExpenseNote');
       }
+      if (audit.scannedFiles.length > 0) maybePromptForReview(context);
     }),
   );
 
@@ -501,8 +558,17 @@ function activate(context) {
   context.subscriptions.push(
     vscode.workspace.onDidSaveTextDocument((doc) => {
       if (isSupportedFile(doc.uri.fsPath)) {
-        const res = scanFileContent(doc.uri.fsPath, doc.getText());
-        if (res.findings.length > 0) runFreeScan();
+        runFreeScan();
+      }
+    }),
+    vscode.workspace.onDidOpenTextDocument((doc) => {
+      if (doc.uri?.scheme === 'file' && isSupportedFile(doc.uri.fsPath)) {
+        runFreeScan();
+      }
+    }),
+    vscode.window.onDidChangeActiveTextEditor((editor) => {
+      if (editor?.document?.uri?.scheme === 'file' && isSupportedFile(editor.document.uri.fsPath)) {
+        runFreeScan();
       }
     }),
   );

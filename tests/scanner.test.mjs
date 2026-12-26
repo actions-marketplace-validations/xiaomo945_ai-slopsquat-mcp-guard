@@ -121,7 +121,7 @@ test('package.json manifest and README are valid for Open VSX & VS Code Marketpl
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'ai-slopsquat-mcp-guard');
-  assert.equal(pkg.version, '1.0.6');
+  assert.equal(pkg.version, '1.0.7');
   assert.ok(pkg.homepage.includes('utm_campaign=exp004_slopsquat'));
   assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 6);
   assert.ok(MANAGER_EXPENSE_NOTE.includes('PDF/VAT receipt via Creem'));
