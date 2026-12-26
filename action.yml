@@ -1,5 +1,5 @@
 name: 'AI SlopSquat & MCP Config Guard'
-description: 'Catch AI-hallucinated phantom packages (slopsquatting) in package.json/requirements.txt and hardcoded secrets or unpinned npx -y commands in mcp.json.'
+description: 'Catch AI-hallucinated npm/PyPI packages, unpinned npx -y commands & hardcoded MCP secrets in CI.'
 author: 'Flying Hippo Studio'
 branding:
   icon: 'shield'
