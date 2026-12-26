@@ -33,6 +33,25 @@ Protect Cursor, Windsurf, VS Code, and VSCodium projects from **AI coding supply
   - Annual Pro Bundle ($49/yr via Creem): `https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv`
   - Self-serve Bearer key claim: `https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim`
 
+## GitHub Action (CI/CD Supply-Chain Gate)
+Block AI-hallucinated phantom packages and exposed MCP server credentials in every pull request:
+
+```yaml
+name: AI SlopSquat & MCP Security
+on: [push, pull_request]
+jobs:
+  slopsquat-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xiaomo945/ai-slopsquat-mcp-guard@v1
+        with:
+          target-dir: '.'
+          live-check: 'true'
+          sarif-output: '.slopsquat-guard/report.sarif.json'
+          fail-on-critical: 'false'
+```
+
 ## Publish Commands (Open VSX & VS Code Marketplace)
 ```bash
 # Run unit tests & build .vsix locally

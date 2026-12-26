@@ -1,0 +1,71 @@
+name: 'AI SlopSquat & MCP Config Guard'
+description: 'Catch AI-hallucinated phantom packages (slopsquatting) in package.json/requirements.txt and hardcoded secrets or unpinned npx -y commands in mcp.json.'
+author: 'Flying Hippo Studio'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  target-dir:
+    description: 'Directory to scan for package.json, requirements.txt, and mcp.json files'
+    required: false
+    default: '.'
+  live-check:
+    description: 'Verify npm/PyPI package existence & 30-day age via Hosted MCP Gateway (true/false)'
+    required: false
+    default: 'false'
+  pro-key:
+    description: 'Optional Hosted MCP Pro Bearer key ($19/mo or $49/yr via Creem) for 1,000-10,000 live checks/mo'
+    required: false
+    default: ''
+  sarif-output:
+    description: 'Optional relative output path for SARIF 2.1.0 report (e.g. .slopsquat-guard/report.sarif.json)'
+    required: false
+    default: ''
+  fail-on-critical:
+    description: 'Fail CI step when CRITICAL findings are detected (true/false)'
+    required: false
+    default: 'false'
+outputs:
+  files_scanned:
+    description: 'Number of workspace files scanned'
+    value: ${{ steps.guard.outputs.files_scanned }}
+  packages_audited:
+    description: 'Number of npm/PyPI dependencies audited'
+    value: ${{ steps.guard.outputs.packages_audited }}
+  critical_count:
+    description: 'Count of CRITICAL findings'
+    value: ${{ steps.guard.outputs.critical_count }}
+  high_count:
+    description: 'Count of HIGH findings'
+    value: ${{ steps.guard.outputs.high_count }}
+  warn_count:
+    description: 'Count of WARN findings'
+    value: ${{ steps.guard.outputs.warn_count }}
+  sarif_path:
+    description: 'Path to generated SARIF report (if sarif-output was provided)'
+    value: ${{ steps.guard.outputs.sarif_path }}
+runs:
+  using: 'composite'
+  steps:
+    - id: guard
+      name: Run AI SlopSquat & MCP Config Guard
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_TARGET_DIR: ${{ inputs.target-dir }}
+        INPUT_LIVE_CHECK: ${{ inputs.live-check }}
+        INPUT_PRO_KEY: ${{ inputs.pro-key }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_FAIL_ON_CRITICAL: ${{ inputs.fail-on-critical }}
+      run: |
+        ARGS=(--dir "$INPUT_TARGET_DIR")
+        if [ "$INPUT_LIVE_CHECK" = "true" ]; then
+          ARGS+=(--live)
+        fi
+        if [ -n "$INPUT_SARIF_OUTPUT" ]; then
+          ARGS+=(--sarif "$INPUT_SARIF_OUTPUT")
+        fi
+        if [ "$INPUT_FAIL_ON_CRITICAL" = "true" ]; then
+          ARGS+=(--fail-on-critical)
+        fi
+        node "$ACTION_PATH/src/cli.js" "${ARGS[@]}"

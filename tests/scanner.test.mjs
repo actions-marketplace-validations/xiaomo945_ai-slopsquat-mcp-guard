@@ -16,6 +16,7 @@ const {
   summarizeAudit,
   verifyPackagesWithHostedGateway,
 } = require('../src/scanner.js');
+const { runCli, resolveSafeSarifPath } = require('../src/cli.js');
 
 test('scanFileContent catches npm/PyPI slopsquat typosquats, AI-hallucinated suffixes, wildcards, and http:// URLs', () => {
   const pkgJson = JSON.stringify(
@@ -158,4 +159,48 @@ test('extractCheckoutId and claimKeyFromCheckoutId support 1-step in-IDE activat
       }),
     /CHECKOUT_NOT_PAID/,
   );
+});
+
+test('GitHub Action CLI writes SARIF, Job Summary, outputs, and blocks path traversal (Track B only)', async () => {
+  fs.mkdirSync('E:\\Temp', { recursive: true });
+  const tmpDir = fs.mkdtempSync('E:\\Temp\\slopsquat-cli-');
+  try {
+    fs.writeFileSync(
+      path.join(tmpDir, 'package.json'),
+      JSON.stringify({ name: 'demo', dependencies: { axois: '^1.0.0' } }),
+    );
+    const summaryPath = path.join(tmpDir, 'summary.md');
+    const outputPath = path.join(tmpDir, 'output.txt');
+
+    assert.throws(() => resolveSafeSarifPath(tmpDir, '../../outside.sarif'), /inside the target workspace/);
+
+    const res = await runCli({
+      dir: tmpDir,
+      live: false,
+      sarif: '.slopsquat-guard/report.sarif.json',
+      failOnCritical: true,
+      stepSummaryPath: summaryPath,
+      githubOutputPath: outputPath,
+    });
+
+    assert.equal(res.ok, false);
+    assert.ok(fs.existsSync(res.writtenSarif));
+    const summary = fs.readFileSync(summaryPath, 'utf8');
+    const outputs = fs.readFileSync(outputPath, 'utf8');
+    assert.match(summary, /prod_6NCTbAQpNbz0gJk1asA9P1/);
+    assert.match(summary, /prod_4jslo9QjLAJehF1jED0zLv/);
+    assert.match(outputs, /critical_count=1/);
+
+    const root = path.resolve(import.meta.dirname, '..');
+    const redlineRx = new RegExp(
+      ['perm' + 'anent', 'life' + 'time', 'for' + 'ever', ['useaitools', 'me'].join('\\.'), ['g', 'mail'].join('') + '\\.com', '\\u2014'].join('|'),
+      'i',
+    );
+    for (const rel of ['action.yml', 'src/cli.js', 'README.md']) {
+      const txt = fs.readFileSync(path.join(root, rel), 'utf8');
+      assert.equal(redlineRx.test(txt), false, `Redline hit in ${rel}`);
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
