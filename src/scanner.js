@@ -7,6 +7,48 @@ const HOSTED_GATEWAY_MCP_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gatew
 const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1';
 const CREEM_PRO_ANNUAL_URL = 'https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv';
 const KEY_CLAIM_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim';
+const KEY_CLAIM_API_URL = 'https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/v1/keys/claim';
+
+function extractCheckoutId(rawInput) {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return null;
+  if (/^ch_[a-zA-Z0-9_-]{6,120}$/.test(trimmed)) return trimmed;
+  const queryMatch = trimmed.match(/[?&]checkout_?id=(ch_[a-zA-Z0-9_-]{6,120})/i);
+  if (queryMatch) return queryMatch[1];
+  const pathMatch = trimmed.match(/\/(ch_[a-zA-Z0-9_-]{6,120})(?:[/?#]|$)/);
+  if (pathMatch) return pathMatch[1];
+  return null;
+}
+
+async function claimKeyFromCheckoutId(rawInput, { fetchImpl = fetch } = {}) {
+  const checkoutId = extractCheckoutId(rawInput);
+  if (!checkoutId) {
+    throw new Error('Invalid Creem checkout ID. Paste a ch_... checkout ID or your Pro Bearer key.');
+  }
+  const res = await fetchImpl(KEY_CLAIM_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ checkout_id: checkoutId }),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  if (!res.ok || !data?.ok || !data?.apiKey) {
+    const errCode = data?.error || `HTTP_${res.status}`;
+    const errMsg = data?.message ? `: ${data.message}` : '';
+    throw new Error(`Activation failed (${errCode}${errMsg})`);
+  }
+  return {
+    ok: true,
+    apiKey: String(data.apiKey),
+    tier: String(data.tier || 'pro'),
+    monthlyQuota: Number(data.monthlyQuota || 1000),
+    checkoutId,
+  };
+}
 
 const POPULAR_NPM = [
   'lodash', 'axios', 'express', 'react', 'next', 'zod', 'openai', 'stripe', 'chalk', 'dotenv',
@@ -426,7 +468,7 @@ function buildSarifReport(audit, rootDir = '') {
         tool: {
           driver: {
             name: 'AI SlopSquat & MCP Config Guard',
-            version: '1.0.0',
+            version: '1.0.1',
             informationUri: 'https://tryouraitools.com/',
           },
         },
@@ -460,6 +502,9 @@ module.exports = {
   CREEM_PRO_MONTHLY_URL,
   CREEM_PRO_ANNUAL_URL,
   KEY_CLAIM_URL,
+  KEY_CLAIM_API_URL,
+  extractCheckoutId,
+  claimKeyFromCheckoutId,
   isSupportedFile,
   scanFileContent,
   scanWorkspace,

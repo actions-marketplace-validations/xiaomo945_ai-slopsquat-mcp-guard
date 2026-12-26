@@ -2,7 +2,7 @@
   "name": "ai-slopsquat-mcp-guard",
   "displayName": "AI SlopSquat & MCP Config Guard",
   "description": "Free real-time scanner for Cursor, Windsurf & VS Code: catches AI-hallucinated phantom packages in package.json/requirements.txt and hardcoded secrets or unsafe npx commands in mcp.json.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -64,7 +64,7 @@
       },
       {
         "command": "slopsquatMcpGuard.activateKey",
-        "title": "SlopSquat & MCP Guard: Activate Pro Bearer Key"
+        "title": "SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID"
       },
       {
         "command": "slopsquatMcpGuard.openUpgrade",

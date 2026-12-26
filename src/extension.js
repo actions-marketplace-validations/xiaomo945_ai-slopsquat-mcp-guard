@@ -9,6 +9,8 @@ const {
   KEY_CLAIM_URL,
   buildMarkdownPrReport,
   buildSarifReport,
+  claimKeyFromCheckoutId,
+  extractCheckoutId,
   isSupportedFile,
   scanFileContent,
   scanWorkspace,
@@ -17,6 +19,34 @@ const {
 } = require('./scanner');
 
 const SECRET_KEY_ID = 'slopsquatMcpGuard.proBearerKey';
+const REVIEW_COUNT_KEY = 'slopsquatMcpGuard.successCount';
+const REVIEW_DISMISSED_KEY = 'slopsquatMcpGuard.reviewDismissed';
+const OPEN_VSX_REVIEW_URL = 'https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard/reviews';
+const VSCODE_REVIEW_URL = 'https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard&ssr=false#review-details';
+
+async function maybePromptForReview(context) {
+  try {
+    if (context.globalState.get(REVIEW_DISMISSED_KEY)) return;
+    const next = (Number(context.globalState.get(REVIEW_COUNT_KEY)) || 0) + 1;
+    await context.globalState.update(REVIEW_COUNT_KEY, next);
+    if (next !== 3) return;
+    const choice = await vscode.window.showInformationMessage(
+      'AI SlopSquat & MCP Guard has completed 3 workspace security audits. If it helped catch supply-chain or MCP risks, would you consider leaving an honest review?',
+      'Open VSX Review',
+      'VS Code Marketplace',
+      "Don't ask again",
+    );
+    if (choice === 'Open VSX Review') {
+      await context.globalState.update(REVIEW_DISMISSED_KEY, true);
+      vscode.env.openExternal(vscode.Uri.parse(OPEN_VSX_REVIEW_URL));
+    } else if (choice === 'VS Code Marketplace') {
+      await context.globalState.update(REVIEW_DISMISSED_KEY, true);
+      vscode.env.openExternal(vscode.Uri.parse(VSCODE_REVIEW_URL));
+    } else if (choice === "Don't ask again") {
+      await context.globalState.update(REVIEW_DISMISSED_KEY, true);
+    }
+  } catch {}
+}
 
 class GuardItem extends vscode.TreeItem {
   constructor(label, description = '', command = undefined) {
@@ -49,9 +79,17 @@ class GuardTreeProvider {
     const items = [
       new GuardItem(
         this.hasProKey ? 'Tier: PRO ACTIVE' : 'Tier: FREE (Static + 20/day Live)',
-        this.hasProKey ? 'Click to update Bearer key' : 'Upgrade $19/mo or $49/yr',
+        this.hasProKey ? 'Click to update key' : 'Upgrade $19/mo or $49/yr',
         { command: this.hasProKey ? 'slopsquatMcpGuard.activateKey' : 'slopsquatMcpGuard.openUpgrade', title: 'Manage Plan' },
       ),
+      ...(!this.hasProKey
+        ? [
+            new GuardItem('Activate Pro Key or Checkout ID', 'Paste ch_... or hmg_... (1-step, no account)', {
+              command: 'slopsquatMcpGuard.activateKey',
+              title: 'Activate Pro Key or Checkout ID',
+            }),
+          ]
+        : []),
       new GuardItem('Scan Workspace (Free)', 'package.json, requirements.txt, mcp.json', {
         command: 'slopsquatMcpGuard.scanWorkspace',
         title: 'Scan Workspace',
@@ -126,11 +164,82 @@ async function showUpgradePicker() {
   }
 }
 
+function createQuickFixProvider() {
+  return {
+    provideCodeActions(document, range, context) {
+      const relevant = (context.diagnostics || []).filter((d) => d.source === 'SlopSquat & MCP Guard');
+      if (relevant.length === 0) return [];
+      const actions = [];
+      const first = relevant[0];
+
+      const infoAction = new vscode.CodeAction(
+        'SlopSquat Guard: Inspect Risk Details (Free)',
+        vscode.CodeActionKind.QuickFix,
+      );
+      infoAction.command = {
+        command: 'slopsquatMcpGuard.showRiskInfo',
+        title: 'Show Risk Guidance',
+        arguments: [first.message],
+      };
+      infoAction.diagnostics = [first];
+      actions.push(infoAction);
+
+      const proAction = new vscode.CodeAction(
+        'SlopSquat Pro: Verify Live Registry & Export SARIF/PR Report ($19/mo or $49/yr Creem)',
+        vscode.CodeActionKind.QuickFix,
+      );
+      proAction.command = {
+        command: 'slopsquatMcpGuard.exportProReport',
+        title: 'Run Pro Audit & Export',
+      };
+      proAction.diagnostics = [first];
+      proAction.isPreferred = true;
+      actions.push(proAction);
+
+      return actions;
+    },
+  };
+}
+
 function activate(context) {
   const diagnostics = vscode.languages.createDiagnosticCollection('slopsquat-mcp-guard');
   const treeProvider = new GuardTreeProvider();
+  const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  statusBar.command = 'slopsquatMcpGuard.scanWorkspace';
+  statusBar.tooltip = 'Click to run AI SlopSquat & MCP Config Guard scan';
+  statusBar.show();
+
   vscode.window.registerTreeDataProvider('slopsquatMcpGuardView', treeProvider);
-  context.subscriptions.push(diagnostics);
+  context.subscriptions.push(
+    diagnostics,
+    statusBar,
+    vscode.languages.registerCodeActionsProvider(
+      [
+        { pattern: '**/package.json' },
+        { pattern: '**/requirements.txt' },
+        { pattern: '**/mcp.json' },
+        { pattern: '**/*.mcp.json' },
+        { pattern: '**/claude_desktop_config.json' },
+      ],
+      createQuickFixProvider(),
+      { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] },
+    ),
+    vscode.commands.registerCommand('slopsquatMcpGuard.showRiskInfo', (detail) => {
+      vscode.window.showInformationMessage(`SlopSquat & MCP Guard: ${String(detail || 'Verify package existence and pin exact versions.')}`);
+    }),
+  );
+
+  function updateStatusBar(audit) {
+    const m = audit.metrics;
+    const total = m.criticalCount + m.highCount + m.warnCount;
+    if (total > 0) {
+      statusBar.text = `$(warning) ${total} AI/MCP Risk${total === 1 ? '' : 's'} (${m.criticalCount} CRIT)`;
+      statusBar.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+    } else {
+      statusBar.text = '$(shield) SlopSquat Guard: Clean';
+      statusBar.backgroundColor = undefined;
+    }
+  }
 
   async function runFreeScan() {
     const folders = vscode.workspace.workspaceFolders || [];
@@ -138,6 +247,7 @@ function activate(context) {
     const audit = root ? scanWorkspace(root) : summarizeAudit([], [], []);
     const key = await context.secrets.get(SECRET_KEY_ID);
     publishDiagnostics(diagnostics, audit);
+    updateStatusBar(audit);
     treeProvider.refresh(audit, Boolean(key));
     return { audit, root };
   }
@@ -149,18 +259,36 @@ function activate(context) {
       vscode.window.showInformationMessage(
         `SlopSquat & MCP Guard: ${audit.scannedFiles.length} file(s) scanned | ${m.criticalCount} CRITICAL, ${m.highCount} HIGH, ${m.warnCount} WARN.`,
       );
+      if (audit.scannedFiles.length > 0) {
+        maybePromptForReview(context);
+      }
     }),
   );
 
   context.subscriptions.push(
     vscode.commands.registerCommand('slopsquatMcpGuard.activateKey', async () => {
       const raw = await vscode.window.showInputBox({
-        prompt: 'Enter your Hosted MCP Gateway Pro Bearer Key (from /claim)',
+        prompt: 'Paste your Creem Checkout ID (ch_...) for instant 1-step activation, or your Pro Bearer Key (hmg_...)',
         password: true,
-        placeHolder: 'hmg_live_... or hck_live_...',
+        placeHolder: 'ch_... or hmg_ck_... or hmg_live_...',
       });
       if (!raw || !raw.trim()) return;
-      await context.secrets.store(SECRET_KEY_ID, raw.trim());
+      const trimmed = raw.trim();
+      const checkoutId = extractCheckoutId(trimmed);
+      if (checkoutId) {
+        try {
+          const claimed = await claimKeyFromCheckoutId(checkoutId);
+          await context.secrets.store(SECRET_KEY_ID, claimed.apiKey);
+          await runFreeScan();
+          vscode.window.showInformationMessage(
+            `Pro Activated (${claimed.tier.toUpperCase()} - ${claimed.monthlyQuota.toLocaleString('en-US')} live checks/mo). Saved securely in IDE SecretStorage.`,
+          );
+        } catch (err) {
+          vscode.window.showErrorMessage(`SlopSquat Pro activation failed: ${err.message}`);
+        }
+        return;
+      }
+      await context.secrets.store(SECRET_KEY_ID, trimmed);
       await runFreeScan();
       vscode.window.showInformationMessage('SlopSquat & MCP Guard Pro key saved securely in IDE SecretStorage.');
     }),
@@ -212,6 +340,7 @@ function activate(context) {
       const doc = await vscode.workspace.openTextDocument(mdPath);
       await vscode.window.showTextDocument(doc);
       vscode.window.showInformationMessage('Exported .slopsquat-guard/report.sarif.json and PR_SECURITY_REPORT.md.');
+      maybePromptForReview(context);
     }),
   );
 

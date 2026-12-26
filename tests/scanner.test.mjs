@@ -10,6 +10,8 @@ const {
   CREEM_PRO_MONTHLY_URL,
   buildMarkdownPrReport,
   buildSarifReport,
+  claimKeyFromCheckoutId,
+  extractCheckoutId,
   scanFileContent,
   summarizeAudit,
   verifyPackagesWithHostedGateway,
@@ -110,10 +112,50 @@ test('verifyPackagesWithHostedGateway flags live 404 phantom packages and builds
   assert.ok(CREEM_PRO_ANNUAL_URL.includes('https://www.creem.io/product/'));
 });
 
-test('package.json manifest is valid for Open VSX & VS Code Marketplace (Track B only, zero secrets)', () => {
+test('package.json manifest and README are valid for Open VSX & VS Code Marketplace (Track B only, zero secrets)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'ai-slopsquat-mcp-guard');
+  assert.equal(pkg.version, '1.0.1');
   assert.ok(pkg.homepage.includes('tryouraitools.com'));
   assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 4);
+
+  const readme = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'README.md'), 'utf8');
+  assert.ok(readme.indexOf('prod_4jslo9QjLAJehF1jED0zLv') > 0 && readme.indexOf('prod_4jslo9QjLAJehF1jED0zLv') < 650);
+  assert.ok(readme.indexOf('prod_6NCTbAQpNbz0gJk1asA9P1') > 0 && readme.indexOf('prod_6NCTbAQpNbz0gJk1asA9P1') < 650);
+  const redlineRx = new RegExp(['perm' + 'anent', 'life' + 'time', 'for' + 'ever', ['useaitools', 'me'].join('\\.'), '\\u2014'].join('|'), 'i');
+  assert.equal(redlineRx.test(readme), false);
+});
+
+test('extractCheckoutId and claimKeyFromCheckoutId support 1-step in-IDE activation from raw ch_ ID or URL', async () => {
+  assert.equal(extractCheckoutId('ch_annual_49_abc123'), 'ch_annual_49_abc123');
+  assert.equal(
+    extractCheckoutId('https://ai-slopsquat-osv-license-guard-mcp-gateway.f76560453.workers.dev/claim?checkout_id=ch_url_7890'),
+    'ch_url_7890',
+  );
+  assert.equal(extractCheckoutId('https://www.creem.io/checkout/prod_4jslo9QjLAJehF1jED0zLv/ch_path_5555'), 'ch_path_5555');
+  assert.equal(extractCheckoutId('hmg_live_existing_key'), null);
+
+  const claimed = await claimKeyFromCheckoutId('ch_annual_49_abc123', {
+    fetchImpl: async (url, init) => {
+      assert.ok(String(url).endsWith('/v1/keys/claim'));
+      assert.equal(JSON.parse(init.body).checkout_id, 'ch_annual_49_abc123');
+      return new Response(
+        JSON.stringify({ ok: true, apiKey: 'hmg_ck_test_999', tier: 'pro', monthlyQuota: 10000 }),
+        { status: 200 },
+      );
+    },
+  });
+  assert.equal(claimed.ok, true);
+  assert.equal(claimed.apiKey, 'hmg_ck_test_999');
+  assert.equal(claimed.tier, 'pro');
+  assert.equal(claimed.monthlyQuota, 10000);
+
+  await assert.rejects(
+    () =>
+      claimKeyFromCheckoutId('ch_unpaid_123456', {
+        fetchImpl: async () => new Response(JSON.stringify({ ok: false, error: 'CHECKOUT_NOT_PAID' }), { status: 402 }),
+      }),
+    /CHECKOUT_NOT_PAID/,
+  );
 });
