@@ -1,8 +1,8 @@
 {
   "name": "ai-slopsquat-mcp-guard",
   "displayName": "AI SlopSquat & MCP Config Guard",
-  "description": "Free real-time scanner catching AI-hallucinated phantom packages in package.json/requirements.txt and hardcoded secrets or unsafe npx commands in mcp.json.",
-  "version": "1.0.9",
+  "description": "Free local phantom-package & MCP secret scanner (+ 2 free calls/day per IP). Optional $9 30d Solo / $49 90d Team Pass (zero auto-renew, 5 devs, 15,000 calls) for SARIF/PR export & live OSV checks.",
+  "version": "1.0.10",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -87,7 +87,7 @@
       },
       {
         "command": "slopsquatMcpGuard.openUpgrade",
-        "title": "SlopSquat & MCP Guard: Unlock $9 30d Solo Pass, $49 90d Team Pass or $19/mo"
+        "title": "SlopSquat & MCP Guard: Unlock $9 30d Solo Pass or $49 90d Team Pass (Zero Auto-Renew)"
       },
       {
         "command": "slopsquatMcpGuard.copyExpenseNote",

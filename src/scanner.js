@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const HOSTED_GATEWAY_MCP_URL = 'https://slopsquat-api.tryouraitools.com/mcp';
 const CREEM_STARTER_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
-const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1';
+const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const KEY_CLAIM_URL = 'https://slopsquat-api.tryouraitools.com/claim';
 const KEY_CLAIM_API_URL = 'https://slopsquat-api.tryouraitools.com/v1/keys/claim';

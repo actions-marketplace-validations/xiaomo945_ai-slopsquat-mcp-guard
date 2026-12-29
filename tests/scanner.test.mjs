@@ -115,14 +115,14 @@ test('verifyPackagesWithHostedGateway flags live 404 phantom packages and builds
   assert.ok(md.includes('utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat'));
   assert.ok(CREEM_PRO_MONTHLY_URL.includes('https://www.creem.io/product/'));
   assert.ok(CREEM_TEAM_PASS_49_URL.includes('prod_1CENIyBiLdpYRZkObnGTce'));
-  assert.equal(sarif.runs[0].tool.driver.version, '1.0.9');
+  assert.equal(sarif.runs[0].tool.driver.version, '1.0.10');
 });
 
 test('package.json manifest and README are valid for Open VSX & VS Code Marketplace (Track B only, zero secrets)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'ai-slopsquat-mcp-guard');
-  assert.equal(pkg.version, '1.0.9');
+  assert.equal(pkg.version, '1.0.10');
   assert.ok(pkg.homepage.includes('utm_campaign=exp004_slopsquat'));
   assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 6);
   assert.ok(MANAGER_EXPENSE_NOTE.includes('PDF/VAT receipt via Creem'));
@@ -258,7 +258,7 @@ test('GitHub Action CLI writes SARIF, Job Summary, outputs, and blocks path trav
     assert.ok(fs.existsSync(res.writtenSarif));
     const summary = fs.readFileSync(summaryPath, 'utf8');
     const outputs = fs.readFileSync(outputPath, 'utf8');
-    assert.match(summary, /prod_6NCTbAQpNbz0gJk1asA9P1/);
+    assert.match(summary, /prod_1CENIyBiLdpYRZkObnGTce/);
     assert.doesNotMatch(summary, /prod_4jslo9QjLAJehF1jED0zLv/);
     assert.match(summary, /prod_1CENIyBiLdpYRZkObnGTce/);
     assert.match(outputs, /critical_count=1/);

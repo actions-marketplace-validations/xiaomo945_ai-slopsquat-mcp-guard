@@ -69,7 +69,7 @@ function buildCiSummary(audit, { liveUsed = false, sarifPath = '' } = {}) {
     '### Team CI Quotas & Instant Activation (Creem Direct, Zero Auto-Renewal Options)',
     `- **30-Day Solo Pass ($9 one-time, 1,000 live checks, zero auto-renew)**: [Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)`,
     `- **90-Day Team Project Pass ($49 one-time, up to 5 devs, 15,000 checks, single VAT receipt)**: [Get $49 Team Pass](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)`,
-    `- **Starter Pro ($19/mo, 1,000 live checks/mo, cancel anytime)**: [Subscribe via Creem](${CREEM_PRO_MONTHLY_URL})`,
+    `- **Key Claim & mcp.json (2 free calls/day per IP)**: [Claim via slopsquat-api](https://slopsquat-api.tryouraitools.com/claim)`,
     `- **Instant Bearer Key Claim**: [Claim Key from Checkout ID](${KEY_CLAIM_URL})`,
     '',
   );

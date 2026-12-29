@@ -2,8 +2,12 @@
 
 # AI SlopSquat & MCP Config Guard
 
-Check dependency files and MCP settings in your editor. The free local scan flags patterns worth reviewing, including floating versions and common package-name mistakes. Hosted checks share **2/day per IP**.
+> **# AI SlopSquat & MCP Config Guard
 
+Check dependency files and MCP settings in your editor. The free local scan flags patterns worth reviewing, including floating versions and common package-name mistakes. Hosted checks share **2/day per IP**.
+ unlimited local scan** + **2 free calls/day per IP** live npm/PyPI/OSV checks | **$9 30d Solo Pass** ([Get $9](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx)) · **$49 90d Team Pass** (5 devs, 15,000 calls, zero auto-renew, shared across 5 gateways: [Get $49](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)) · [Claim / Copy mcp.json](https://slopsquat-api.tryouraitools.com/claim) · [GitHub Action CI](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
+
+Check dependency files and MCP settings in your editor. The free local scan flags patterns worth reviewing, including floating versions and common package-name mistakes. Hosted checks share **2/day per IP**.
 [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard) · [Open VSX](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard) · [GitHub Action](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
 
 ## Try a local scan without installing a dependency
@@ -24,18 +28,18 @@ Check dependency files and MCP settings in your editor. The free local scan flag
 > For expense approval, confirm whether you can get the required PDF/VAT receipt via Creem before purchase.
 >
 > **Optional hosted plans (1-Field IDE Activation, No Account Required):**
-> - **30-Day Solo Pass ($9 one-time, 1,000 live calls, zero auto-renew)**: [Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx) | **90-Day Team Pass ($49 one-time, up to 5 devs, 15,000 calls, zero auto-renew)**: [Get $49 Team Pass](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce) | **Monthly ($19/mo, cancel anytime)**: [Get Monthly Pro](https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1)
+> - **30-Day Solo Pass ($9 one-time, 1,000 live calls, zero auto-renew)**: [Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx) | **90-Day Team Pass ($49 one-time, up to 5 devs, 15,000 calls, zero auto-renew)**: [Get $49 Team Pass](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)
 > - **Free Online Web Tool**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=readme&utm_campaign=exp004_slopsquat) | **Claim Key**: [slopsquat-api.tryouraitools.com/claim](https://slopsquat-api.tryouraitools.com/claim)
 > - **Installs**: [VS Code](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard) · [Open VSX](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard) · [GitHub Action](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
 
-| Capability | Free (Built-In) | 30-Day Solo Pass ($9 one-time) | 90-Day Team Pass ($49 one-time) | Starter Pro ($19/mo) |
+| Capability | Free (Built-In) | 30-Day Solo Pass ($9 one-time) | 90-Day Team Pass ($49 one-time) |
 | :--- | :---: | :---: | :---: | :---: |
-| Local zero-upload `package.json`, `requirements.txt` & `mcp.json` scan | Unlimited | Unlimited | Unlimited | Unlimited |
-| Explicit opt-in live npm/PyPI 404, 30-day age & OSV CVE checks | 2/day per IP | 1,000 / 30 days | 15,000 / 90 days (up to 5 devs) | 1,000/mo |
-| 1-Click SARIF 2.1.0 & PR Markdown Security Report Export | - | Included | Included | Included |
-| Inline CodeLens + Manager Expense Note | Included | Included | Included | Included |
-| Renewal model | None | One-time (zero auto-renew) | One-time (zero auto-renew) | Monthly (cancel anytime) |
-| Account creation required? | None | None (1-field key) | None (1-field key) | None (1-field key) |
+| Local zero-upload `package.json`, `requirements.txt` & `mcp.json` scan | Unlimited | Unlimited | Unlimited |
+| Explicit opt-in live npm/PyPI 404, 30-day age & OSV CVE checks | 2/day per IP | 1,000 / 30 days | 15,000 / 90 days (up to 5 devs) |
+| 1-Click SARIF 2.1.0 & PR Markdown Security Report Export | - | Included | Included |
+| Inline CodeLens + Manager Expense Note | Included | Included | Included |
+| Renewal model | None | One-time (zero auto-renew) | One-time (zero auto-renew) |
+| Account creation required? | None | None (1-field key) | None (1-field key) |
 
 ## What It Catches Free (100% Local Zero-Upload Static Scan)
 1. **`package.json` & `requirements.txt` Phantom / Slopsquat Risks**:
@@ -44,17 +48,17 @@ Check dependency files and MCP settings in your editor. The free local scan flag
    - Suspicious AI-generated helper package patterns (`-gpt-helper`, `-ai-utils-pro`, `-auto-wrapper`)
 2. **AI IDE MCP Config Security (`.cursor/mcp.json`, `.vscode/mcp.json`, `mcp.json`, `claude_desktop_config.json`)**:
    - Hardcoded plaintext secrets in `env` or `headers` (`sk-`, `ghp_`, `xoxb-`, `AKIA`, `creem_`, `Bearer ...`)
-   - Unpinned `npx -y <pkg>` or `uvx <pkg>` commands without explicit `@version` pin (supply-chain rug-pull risk)
+   - Unpinned 
+px -y <pkg>` or `uvx <pkg>` commands without explicit `@version` pin (supply-chain rug-pull risk)
    - Overly permissive filesystem roots (`/` or `C:\`) passed to filesystem MCP servers
    - Unencrypted `http://` remote MCP URLs (non-localhost)
 
-## Pro Audit & Export ($9 One-Time Solo, $49 One-Time Team Pass, or $19/mo via Creem)
+## Pro Audit & Export ($9 One-Time Solo or $49 One-Time Team Pass via Creem)
 - **Live npm / PyPI Existence, 30-Day Age & OSV CVE Check** via our Hosted MCP Gateway (`https://slopsquat-api.tryouraitools.com/mcp`, explicit opt-in with 2 free daily calls per IP without signup; sends package names and versions only).
 - **1-Click SARIF 2.1.0 & Markdown PR Security Report Export** (writes `.slopsquat-guard/report.sarif.json` and `.slopsquat-guard/PR_SECURITY_REPORT.md` for GitHub Code Scanning & PR reviews).
 - **Instant Activation**:
   - 30-Day Solo Pass ($9 one-time for 30 days, 1,000 live calls, zero auto-renew): `https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx`
   - 90-Day Team Project Pass ($49 one-time for 90 days, up to 5 devs, 15,000 live calls, zero auto-renew, shared across 5 Track B MCP gateways): `https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce`
-  - Starter Pro Export ($19/mo, 1,000 live calls/mo, cancel anytime): `https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1`
   - Self-serve Bearer key claim: `https://slopsquat-api.tryouraitools.com/claim`
 
 ## Related Developer Security & Compliance Toolkits

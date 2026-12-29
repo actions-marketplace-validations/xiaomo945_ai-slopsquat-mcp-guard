@@ -83,7 +83,7 @@ class GuardTreeProvider {
     const items = [
       new GuardItem(
         this.hasProKey ? 'Tier: KEY SAVED' : 'Tier: FREE (Local + 2 live calls/day per IP)',
-        this.hasProKey ? 'Click to update key' : 'Unlock $9 Solo / $49 Team / $19/mo',
+        this.hasProKey ? 'Click to update key' : 'Unlock $9 Solo (30d) / $49 Team (90d)',
         { command: this.hasProKey ? 'slopsquatMcpGuard.activateKey' : 'slopsquatMcpGuard.openUpgrade', title: 'Manage Plan' },
       ),
       new GuardItem(
@@ -164,7 +164,7 @@ async function showUpgradePicker() {
     [
       { label: '30-Day Solo Pass ($9 one-time via Creem - Instant PDF/VAT Receipt)', description: '1,000 live npm/PyPI/OSV CVE checks / 30 days, zero auto-renew (company card friendly)', url: CREEM_STARTER_PASS_9_URL },
       { label: '90-Day Team Pass ($49 one-time via Creem - Up to 5 Devs)', description: '15,000 live checks / 90 days, zero auto-renew, shared across 5 Track B gateways', url: CREEM_TEAM_PASS_49_URL },
-      { label: 'Starter Pro Monthly ($19/mo via Creem)', description: '1,000 live npm/PyPI/OSV checks/mo + SARIF & PR Export (cancel anytime)', url: CREEM_PRO_MONTHLY_URL },
+      { label: 'Claim Key & Copy mcp.json (2 free calls/day per IP)', description: 'Self-serve activation + Creem PDF/VAT receipt', url: 'https://slopsquat-api.tryouraitools.com/claim' },
       { label: 'Copy Manager Expense Note (60s Company Card Reimbursement)', description: 'Copies a 2-line Slack/email expense request with PDF/VAT receipt note', action: 'copyExpense' },
       { label: 'Already paid? Claim Bearer Key online', description: 'Verify Creem checkout_id in 1 second', url: KEY_CLAIM_URL },
     ],
@@ -247,7 +247,7 @@ function createQuickFixProvider() {
       actions.push(liveAction);
 
       const proAction = new vscode.CodeAction(
-        'SlopSquat Pro: Export Full SARIF & PR Security Report ($9 Solo / $49 Team / $19/mo)',
+        'SlopSquat Pro: Export Full SARIF & PR Security Report ($9 Solo / $49 Team)',
         vscode.CodeActionKind.QuickFix,
       );
       proAction.command = {
@@ -628,7 +628,7 @@ function renderSlopsquatWebviewHtml({ audit, unlocked, gatewayStatus = '', first
       const key = await context.secrets.get(SECRET_KEY_ID);
       if (!key) {
         const choice = await vscode.window.showWarningMessage(
-          'Pro SARIF & PR Security Report export requires a $9 one-time 30-Day Solo Pass, $49 one-time 90-Day Team Pass, or $19/mo Starter Pro key via Creem.',
+          'Pro SARIF & PR Security Report export requires a $9 one-time 30-Day Solo Pass, $49 one-time 90-Day Team Pass, key via Creem (zero auto-renew, instant PDF/VAT receipt).',
           'Get $9 Starter Pass (30d)',
           'View other plans',
           'Enter Checkout ID / Key',
