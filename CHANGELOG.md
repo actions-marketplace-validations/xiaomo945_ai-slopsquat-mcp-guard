@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.12 (2026-12-29)
+- Wired live `402/429` JSON parsing in Webview (`error.data.auto_fix_preview`, `checkout_note`, `activate_hint`, `resetAt`) aligned with `slopsquat-api` (`#476`), replacing generic fallback text with concise diagnostic details, Creem MoR EU VAT / Beleg note, and 1-field `ch_...` activation.
+
 ## 1.0.11 (2026-12-29)
 - Repaired corrupted README header blockquote, 4-column table separator, and escaped `npx -y <pkg>` code span.
 - Embedded 30-second silent looping Demo GIF (`media/demo-30s.gif`, `1280x720`) and pricing comparison card (`media/pricing-comparison.png`) locally inside VSIX for zero-external-dependency Open VSX & VS Code MP display.

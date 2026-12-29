@@ -489,9 +489,15 @@ function renderSlopsquatWebviewHtml({ audit, unlocked, gatewayStatus = '', first
               }),
             });
             if (res.status === 402 || res.status === 429) {
+              const body = await res.json().catch(() => ({}));
+              const d = body?.error?.data || {};
+              const reset = d.resetAt ? ` Reset: ${d.resetAt}.` : '';
+              const note = d.checkout_note || 'One-time payment via Creem (MoR). Auto-emailed EU VAT invoice / Betriebsausgaben-Beleg. Zero auto-renewal.';
+              const preview = d.auto_fix_preview ? `\n${d.auto_fix_preview}` : '';
+              const act = d.activate_hint ? `\nActivate: ${d.activate_hint}` : '';
               gatewayStatus = key
-                ? `Live Gateway HTTP ${res.status}: Hosted request limited. Check your plan quota and reset time before retrying.`
-                : `Live Gateway HTTP ${res.status}: Free daily calls per IP used. Unlock $9 one-time 30d Solo (1,000 calls) or $49 one-time 90d Team Pass (15,000 calls, zero auto-renew).`;
+                ? `HTTP ${res.status}: Hosted quota reached.${reset} Top up with $49 90d Team Pass (5 devs, 15,000 shared checks, zero auto-renew).${act}`
+                : `HTTP ${res.status}: Free quota reached ($9 30d Solo / $49 90d Team Pass, zero auto-renew).${reset} ${note}${preview}${act}`;
             } else if (res.ok) {
               gatewayStatus = `Live Gateway HTTP ${res.status}: Registry & OSV check completed.`;
               if (key) unlocked = true;

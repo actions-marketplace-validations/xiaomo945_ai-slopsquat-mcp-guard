@@ -115,14 +115,14 @@ test('verifyPackagesWithHostedGateway flags live 404 phantom packages and builds
   assert.ok(md.includes('utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat'));
   assert.ok(CREEM_PRO_MONTHLY_URL.includes('https://www.creem.io/product/'));
   assert.ok(CREEM_TEAM_PASS_49_URL.includes('prod_1CENIyBiLdpYRZkObnGTce'));
-  assert.equal(sarif.runs[0].tool.driver.version, '1.0.11');
+  assert.equal(sarif.runs[0].tool.driver.version, '1.0.12');
 });
 
 test('package.json manifest and README are valid for Open VSX & VS Code Marketplace (Track B only, zero secrets)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'package.json'), 'utf8'));
   assert.equal(pkg.publisher, 'flyinghippo');
   assert.equal(pkg.name, 'ai-slopsquat-mcp-guard');
-  assert.equal(pkg.version, '1.0.11');
+  assert.equal(pkg.version, '1.0.12');
   assert.ok(pkg.homepage.includes('utm_campaign=exp004_slopsquat'));
   assert.ok(Array.isArray(pkg.contributes.commands) && pkg.contributes.commands.length === 6);
   assert.ok(MANAGER_EXPENSE_NOTE.includes('PDF/VAT receipt via Creem'));
