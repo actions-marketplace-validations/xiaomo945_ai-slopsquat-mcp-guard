@@ -95,3 +95,7 @@ npm run package
 - **Study #22 (2027 Python PyPI MCP PEP 740 Attestation & Supply-Chain Audit)**: [View Open Findings Gist](https://gist.github.com/xiaomo945/1e2347fa789818e5efc6ee95f3f5761c) · [Companion npm MCP Study #20](https://tryouraitools.com/research/mcp-npm-supply-chain-provenance-audit-2027/)
 - **Live Study #22 Canonical Report (2027 Python PyPI MCP Supply-Chain & PEP 740 Audit)**: [Read Full Canonical Report](https://tryouraitools.com/research/python-pypi-mcp-supply-chain-pep740-audit-2027/)
 - **Official Microsoft VS Code Marketplace Extensions (#11 & #12 Live)**: [EU Data Act Cloud Switching & Zero-Egress Linter](https://marketplace.visualstudio.com/items?itemName=flyinghippo.eu-data-act-switching-linter) · [EU CRA SBOM & Art.14 ENISA Linter](https://marketplace.visualstudio.com/items?itemName=flyinghippo.eu-cra-sbom-art14-linter)
+
+### Empirical Research: 2027 npm AI Agent SDK Supply-Chain Audit (3.51B Downloads/Mo)
+- **Full Empirical Report**: [2027 npm AI Agent SDK Supply-Chain & SLSA Provenance Audit](https://tryouraitools.com/research/npm-ai-agent-sdk-supply-chain-audit-2027/) (516.6M monthly downloads lack SLSA provenance; single-maintainer packages show 3.4x lower provenance coverage and 4.6x heavier unpacked bundles at 21.55 MB)
+- **MIT Companion Dataset & Gist**: [GitHub Gist Raw Benchmark Summary](https://gist.github.com/xiaomo945/9ef277b71ddb06c0542d033e2291d791)
