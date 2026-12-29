@@ -6,11 +6,11 @@ const path = require('node:path');
 const HOSTED_GATEWAY_MCP_URL = 'https://slopsquat-api.tryouraitools.com/mcp';
 const CREEM_STARTER_PASS_9_URL = 'https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx';
 const CREEM_PRO_MONTHLY_URL = 'https://www.creem.io/product/prod_6NCTbAQpNbz0gJk1asA9P1';
-const CREEM_PRO_ANNUAL_URL = 'https://www.creem.io/product/prod_4jslo9QjLAJehF1jED0zLv';
+const CREEM_TEAM_PASS_49_URL = 'https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce';
 const KEY_CLAIM_URL = 'https://slopsquat-api.tryouraitools.com/claim';
 const KEY_CLAIM_API_URL = 'https://slopsquat-api.tryouraitools.com/v1/keys/claim';
 const MANAGER_EXPENSE_NOTE =
-  'Quick security request: I am using AI SlopSquat & MCP Guard in our IDE to block hallucinated packages and unsafe MCP configs before merge. Can I expense the $9/30d Starter Pass (or $49/yr Annual Pro Bundle)? Instant PDF/VAT receipt via Creem included.';
+  'Quick security request: I am using AI SlopSquat & MCP Guard in our IDE to block hallucinated packages and unsafe MCP configs before merge. Can I expense the $9 one-time 30d Solo Pass (or $49 one-time 90d Team Project Pass, up to 5 devs, zero auto-renew)? Instant PDF/VAT receipt via Creem included.';
 
 function extractCheckoutId(rawInput) {
   const trimmed = String(rawInput || '').trim();
@@ -48,7 +48,7 @@ async function claimKeyFromCheckoutId(rawInput, { fetchImpl = fetch } = {}) {
     ok: true,
     apiKey: String(data.apiKey),
     tier: String(data.tier || 'pro'),
-    monthlyQuota: Number(data.monthlyQuota || 1000),
+    monthlyQuota: Number(data.monthlyQuota || 0),
     checkoutId,
   };
 }
@@ -416,7 +416,7 @@ async function callGatewayTool(gatewayUrl, bearerKey, toolName, args, fetchImpl)
   if (res.status === 429) {
     const err = new Error(
       payload?.error?.message ||
-        'Daily free live check limit (5/day) reached. Unlock 1,000 live checks with the $9 30-Day Starter Pass.',
+        'Hosted request limit reached. Check the current allowance before retrying.',
     );
     err.quotaExceeded = true;
     err.httpStatus = 429;
@@ -585,7 +585,7 @@ function buildSarifReport(audit, rootDir = '') {
         tool: {
           driver: {
             name: 'AI SlopSquat & MCP Config Guard',
-            version: '1.0.4',
+            version: require('../package.json').version,
             informationUri: 'https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat',
           },
         },
@@ -623,7 +623,7 @@ module.exports = {
   HOSTED_GATEWAY_MCP_URL,
   CREEM_STARTER_PASS_9_URL,
   CREEM_PRO_MONTHLY_URL,
-  CREEM_PRO_ANNUAL_URL,
+  CREEM_TEAM_PASS_49_URL,
   KEY_CLAIM_URL,
   KEY_CLAIM_API_URL,
   MANAGER_EXPENSE_NOTE,

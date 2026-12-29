@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.9 (2026-12-29)
+- Unified DROP175 + GUARD239: added reproducible zero-install first-local-scan guide in README and GitHub Pages docs, aligned all free hosted check copy to `2 free calls/day per IP` with count-calls-not-clicks disclosure, added `src/allowance.js` to distinguish fixed 30d/90d pass terms from recurring monthly quotas (and bundled it into `scripts/build-vsix.mjs`), and added paid-key 429 messaging.
+- Removed stale `prod_4jslo9QjLAJehF1jED0zLv` (`VB1` one-time SKU) annual wording from all extension/CLI/Action/docs surfaces and standardized `$49` hosted pricing on the `$49` one-time 90-day Team Project Pass (`prod_1CENIyBiLdpYRZkObnGTce`, up to 5 devs, 15,000 calls, zero auto-renew).
+- Cleared stale committed `.vsix` binaries (`1.0.0`, `1.0.1`) and added `*.vsix` to `.gitignore`.
+
 ## 1.0.8 (2026-12-26)
 - Upgraded StatusBar click into an interactive in-editor Auto-Fix Webview Panel (`createWebviewPanel`) featuring full free risk diagnostics, CSS-blurred remediation diff preview, 1-click live `slopsquat-api.tryouraitools.com` gateway verification, `$9` 30d Solo / `$49` 90d Team Pass Creem checkouts, and inline `ch_...` license activation.
 - Tightened marketplace description under 180 characters (`KB_20` ASO alignment).
@@ -20,9 +25,9 @@
 - Added inline CodeLens above flagged `package.json`, `requirements.txt`, and `mcp.json` lines (`Verify Live Registry & CVEs`), Status Bar free-quota soft counter, and 1-click `Copy Manager Expense Note` command for 60-second company-card PDF/VAT receipt reimbursement.
 
 ## 1.0.3 (2026-12-26)
-- Added explicit 1-click opt-in command `Verify Live npm/PyPI 404 & OSV CVEs (5 free/day - package names only)` in Sidebar, Quick Fix lightbulb, and Scan toast (zero silent background uploads, sends only package names and versions).
+- Added explicit 1-click opt-in command `Verify Live npm/PyPI 404 & OSV CVEs` in Sidebar, Quick Fix lightbulb, and Scan toast (zero silent background uploads, sends only package names and versions).
 - Fixed live MCP gateway payload schema (`{ name, version }` objects) and added live OSV.dev CVE diagnostics.
-- Added `$9` 30-Day Starter Pass (`prod_2yrRHr0OZdowtBmDmryynL`) alongside `$19/mo` and `$49/yr` with clean 6th-call upgrade prompt and 1-step `ch_...` activation.
+- Earlier `5/day` and `$49/yr` notes in this historical entry were superseded in `1.0.9` (`2 free calls/day per IP` and `$49` one-time 90-day Team Pass).
 
 ## 1.0.2 (2026-12-26)
 - Added UTM-attributed deep links in README, manifest, and PR Security Report for VibeCheck RLS/Claude Audit, Developer Toolkits, and Germany 2027 E-Rechnung Sandbox.
@@ -31,10 +36,10 @@
 ## 1.0.1 (2026-12-26)
 - Instant 1-step IDE Pro activation: paste your Creem checkout ID (`ch_...`) directly into `SlopSquat & MCP Guard: Activate Pro Key or Creem Checkout ID` without switching to a browser.
 - Added 1-click sidebar item for Pro key / checkout ID activation and above-the-fold Free vs Pro comparison table in README.
-- Full support for both `$19/mo` Starter Pro and `$49/yr` Annual Pro Bundle keys on Hosted MCP Gateway `v1.2.1`.
+- Full support for Hosted MCP keys on Gateway `v1.2.1` (note: `$49/yr` copy superseded in `1.0.9` by `$49` one-time 90-day Team Pass `prod_1CENIyBiLdpYRZkObnGTce`).
 
 ## 1.0.0 (2026-12-24)
 - Initial Open VSX & VS Code Marketplace release.
 - Free local real-time scanner for `package.json`, `requirements.txt`, and AI IDE MCP configs (`.cursor/mcp.json`, `.vscode/mcp.json`, `mcp.json`, `claude_desktop_config.json`).
 - Catches AI-hallucinated typosquats, unpinned wildcard dependencies, unpinned `npx -y` MCP servers, hardcoded API secrets, broad filesystem roots, and insecure `http://` MCP endpoints.
-- Optional live npm/PyPI existence + OSV CVE verification via Hosted MCP Gateway (`20 free daily calls` without signup) and Pro SARIF 2.1.0 + PR Markdown export.
+- Optional live npm/PyPI existence + OSV CVE verification via Hosted MCP Gateway (historical `20 free daily calls` note superseded in `1.0.9` by `2 free calls/day per IP`) and Pro SARIF 2.1.0 + PR Markdown export.

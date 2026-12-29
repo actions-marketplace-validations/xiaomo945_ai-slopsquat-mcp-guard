@@ -133,6 +133,7 @@ const filesToInclude = [
   'README.md',
   'CHANGELOG.md',
   'LICENSE',
+  'src/allowance.js',
   'src/scanner.js',
   'src/extension.js',
   'media/icon.png',

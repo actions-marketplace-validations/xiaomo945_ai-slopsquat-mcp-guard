@@ -2,7 +2,7 @@
   "name": "ai-slopsquat-mcp-guard",
   "displayName": "AI SlopSquat & MCP Config Guard",
   "description": "Free real-time scanner catching AI-hallucinated phantom packages in package.json/requirements.txt and hardcoded secrets or unsafe npx commands in mcp.json.",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
@@ -75,7 +75,7 @@
       },
       {
         "command": "slopsquatMcpGuard.verifyLiveRegistry",
-        "title": "SlopSquat & MCP Guard: Verify Live npm/PyPI 404 & OSV CVEs (5 free/day - package names only)"
+        "title": "SlopSquat & MCP Guard: Verify Live npm/PyPI 404 & OSV CVEs (2 free calls/day per IP - package names and versions only)"
       },
       {
         "command": "slopsquatMcpGuard.exportProReport",
@@ -87,7 +87,7 @@
       },
       {
         "command": "slopsquatMcpGuard.openUpgrade",
-        "title": "SlopSquat & MCP Guard: Unlock $9 Starter Pass, $19/mo or $49/yr"
+        "title": "SlopSquat & MCP Guard: Unlock $9 30d Solo Pass, $49 90d Team Pass or $19/mo"
       },
       {
         "command": "slopsquatMcpGuard.copyExpenseNote",
