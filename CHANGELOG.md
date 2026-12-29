@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.11 (2026-12-29)
+- Repaired corrupted README header blockquote, 4-column table separator, and escaped `npx -y <pkg>` code span.
+- Embedded 30-second silent looping Demo GIF (`media/demo-30s.gif`, `1280x720`) and pricing comparison card (`media/pricing-comparison.png`) locally inside VSIX for zero-external-dependency Open VSX & VS Code MP display.
+- Backfilled missing `1.0.10` changelog header below.
+
+## 1.0.10 (2026-12-29)
+- Unified above-the-fold pricing and quota copy to `2 free calls/day per IP`, `$9` 30d Solo Pass (`prod_34dKCEf27Tx4xWTisGufUx`, zero auto-renew), and `$49` 90d Team Pass (`prod_1CENIyBiLdpYRZkObnGTce`, up to 5 devs, 15,000 calls, zero auto-renew); removed stale `$19/mo` offers.
+
 ## 1.0.9 (2026-12-29)
 - Unified DROP175 + GUARD239: added reproducible zero-install first-local-scan guide in README and GitHub Pages docs, aligned all free hosted check copy to `2 free calls/day per IP` with count-calls-not-clicks disclosure, added `src/allowance.js` to distinguish fixed 30d/90d pass terms from recurring monthly quotas (and bundled it into `scripts/build-vsix.mjs`), and added paid-key 429 messaging.
 - Removed stale `prod_4jslo9QjLAJehF1jED0zLv` (`VB1` one-time SKU) annual wording from all extension/CLI/Action/docs surfaces and standardized `$49` hosted pricing on the `$49` one-time 90-day Team Project Pass (`prod_1CENIyBiLdpYRZkObnGTce`, up to 5 devs, 15,000 calls, zero auto-renew).

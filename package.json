@@ -2,7 +2,7 @@
   "name": "ai-slopsquat-mcp-guard",
   "displayName": "AI SlopSquat & MCP Config Guard",
   "description": "Free local phantom-package & MCP secret scanner (+ 2 free calls/day per IP). Optional $9 30d Solo / $49 90d Team Pass (zero auto-renew, 5 devs, 15,000 calls) for SARIF/PR export & live OSV checks.",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "publisher": "flyinghippo",
   "license": "MIT",
   "repository": {
