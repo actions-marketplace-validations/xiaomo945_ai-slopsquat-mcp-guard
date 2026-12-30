@@ -28,7 +28,7 @@ Check dependency files and MCP settings in your editor. The free local scan flag
 >
 > **Optional hosted plans (1-Field IDE Activation, No Account Required):**
 > - **30-Day Solo Pass ($9 one-time, 1,000 live calls, zero auto-renew)**: [Get $9 Solo Pass](https://www.creem.io/product/prod_34dKCEf27Tx4xWTisGufUx) | **90-Day Team Pass ($49 one-time, up to 5 devs, 15,000 calls, zero auto-renew)**: [Get $49 Team Pass](https://www.creem.io/product/prod_1CENIyBiLdpYRZkObnGTce)
-> - **Free Online Web Tool**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=readme&utm_campaign=exp004_slopsquat) | **Claim Key**: [slopsquat-api.tryouraitools.com/claim](https://slopsquat-api.tryouraitools.com/claim)
+> - **Free Online Web Tool**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat) | **Claim Key**: [slopsquat-api.tryouraitools.com/claim](https://slopsquat-api.tryouraitools.com/claim)
 > - **Installs**: [VS Code](https://marketplace.visualstudio.com/items?itemName=flyinghippo.ai-slopsquat-mcp-guard) · [Open VSX](https://open-vsx.org/extension/flyinghippo/ai-slopsquat-mcp-guard) · [GitHub Action](https://github.com/marketplace/actions/ai-slopsquat-mcp-config-guard)
 
 ![Free Local vs $9 Solo or $49 Team CI Pass](media/pricing-comparison.png)
@@ -62,9 +62,9 @@ Check dependency files and MCP settings in your editor. The free local scan flag
   - Self-serve Bearer key claim: `https://slopsquat-api.tryouraitools.com/claim`
 
 ## Related Developer Security & Compliance Toolkits
-- **VibeCheck RLS & Claude Security Audit**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat)
-- **Full Developer & Indie Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat)
-- **Germany 2027 E-Rechnung / XRechnung API Sandbox**: [einvoice-api.tryouraitools.com/de-erechnung-2027/](https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=openvsx&utm_medium=ext&utm_campaign=exp004_slopsquat)
+- **VibeCheck RLS & Claude Security Audit**: [tryouraitools.com/tools/vibecheck-rls-claude-audit/](https://tryouraitools.com/tools/vibecheck-rls-claude-audit/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat)
+- **Full Developer & Indie Toolkit Catalog**: [tryouraitools.com/kit/](https://tryouraitools.com/kit/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat)
+- **Germany 2027 E-Rechnung / XRechnung API Sandbox**: [einvoice-api.tryouraitools.com/de-erechnung-2027/](https://einvoice-api.tryouraitools.com/de-erechnung-2027/?utm_source=github&utm_medium=readme&utm_campaign=exp004_slopsquat)
 
 ## GitHub Action (CI/CD Supply-Chain Gate)
 Block AI-hallucinated phantom packages and exposed MCP server credentials in every pull request:
